@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TenseTrainer – Englische Zeitformen üben</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#16171a; --panel:#1f2125; --panel2:#272a30; --panel3:#30343b; --line:#363a42;
+  --text:#e9eaed; --muted:#9aa0aa; --dim:#6c727c;
+  --accent:#4f9cf9; --ok:#3fb67a; --bad:#e5534b; --warn:#f0a33a;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+input{font:inherit}
+
+/* ---------- Titelleiste ---------- */
+.titlebar{display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+.logo{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(135deg,#4f9cf9,#a78bfa);font-weight:700;font-size:15px;color:#fff;flex:none}
+.titlebar h1{font-size:16px;margin:0;font-weight:600;letter-spacing:.2px}
+.titlebar .sub{color:var(--muted);font-size:12.5px}
+.titlebar .spacer{flex:1}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.chip b{color:var(--text);font-weight:600}
+
+/* ---------- Layout ---------- */
+.app{flex:1;display:flex;min-height:0}
+.sidebar{width:260px;flex:none;background:var(--panel);border-right:1px solid var(--line);padding:14px 10px;overflow-y:auto}
+.sec{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin:16px 10px 6px;font-weight:600}
+.sec:first-child{margin-top:2px}
+.nav{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:8px;padding:8px 10px;margin:1px 0;color:var(--text)}
+.nav:hover{background:var(--panel2)}
+.nav.active{background:var(--panel3);border-color:var(--line)}
+.nav .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.nav .ico{width:18px;text-align:center;flex:none;color:var(--muted)}
+.nav .lbl{flex:1;min-width:0}
+.nav .lbl small{display:block;color:var(--muted);font-size:11.5px;line-height:1.3}
+.nav .pct{font-size:11px;color:var(--muted);background:var(--panel2);border-radius:999px;padding:1px 7px}
+
+main{flex:1;overflow-y:auto;padding:24px 28px 40px;min-width:0}
+.wrap{max-width:900px;margin:0 auto}
+
+/* ---------- Panels ---------- */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px}
+.panel h3{margin:0 0 10px;font-size:14px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+.panel h3.plain{text-transform:none;letter-spacing:0;color:var(--text);font-size:16px}
+.head{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.head .tt{flex:1;min-width:240px}
+.head h2{margin:0;font-size:26px;font-weight:700}
+.head .de{color:var(--muted);margin-top:2px}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;margin-top:8px}
+.timeline{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:6px 8px}
+
+.tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;margin-bottom:16px;width:fit-content;max-width:100%;overflow-x:auto}
+.tab{background:none;border:0;padding:8px 16px;border-radius:7px;color:var(--muted);font-weight:500;white-space:nowrap}
+.tab.active{background:var(--panel3);color:var(--text)}
+
+ul.clean{margin:0;padding-left:20px}
+ul.clean li{margin:4px 0}
+.form{display:grid;grid-template-columns:120px 1fr;gap:8px 14px;align-items:baseline}
+.form .k{color:var(--muted);font-size:13px}
+.form .v{font-weight:500}
+code,.mono{font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:13.5px;background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.signals{display:flex;flex-wrap:wrap;gap:6px}
+.sig{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13.5px}
+.tip{border-left:3px solid var(--warn);background:rgba(240,163,58,.08);padding:12px 16px;border-radius:0 8px 8px 0;margin-top:4px}
+.tip b{color:var(--warn)}
+.merk{border-left:3px solid var(--accent);background:rgba(79,156,249,.08);padding:12px 16px;border-radius:0 8px 8px 0}
+
+.ex{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}
+.ex:last-child{border-bottom:0}
+.ex .en{font-weight:500}
+.ex .de{color:var(--muted);font-size:14px}
+.ex .note{font-size:12px;color:var(--dim);margin-top:2px}
+.say{flex:none;width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);display:grid;place-items:center;font-size:14px}
+.say:hover{background:var(--panel3)}
+.hl{font-weight:700}
+
+table.cmp{width:100%;border-collapse:collapse;font-size:14.5px}
+table.cmp th{text-align:left;padding:10px 12px;font-size:13px;border-bottom:1px solid var(--line)}
+table.cmp td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+table.cmp tr:last-child td{border-bottom:0}
+.tbl-scroll{overflow-x:auto}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;text-align:left;display:flex;flex-direction:column;gap:6px;transition:border-color .15s,transform .15s}
+.card:hover{border-color:#4b505a;transform:translateY(-1px)}
+.card .nm{font-weight:600;font-size:16px}
+.card .ds{color:var(--muted);font-size:13.5px}
+.card .bar{height:5px;background:var(--panel3);border-radius:3px;overflow:hidden;margin-top:6px}
+.card .bar i{display:block;height:100%}
+
+.freq{display:grid;grid-template-columns:150px 1fr 64px;gap:8px 12px;align-items:center;font-size:14px}
+.freq .b{height:10px;background:var(--panel3);border-radius:5px;overflow:hidden}
+.freq .b i{display:block;height:100%;border-radius:5px}
+
+/* ---------- Übungen ---------- */
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 16px;font-weight:500}
+.btn:hover{background:var(--panel3)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn:disabled{opacity:.45;cursor:default}
+.prog{display:flex;align-items:center;gap:12px;margin-bottom:16px;font-size:13px;color:var(--muted)}
+.prog .b{flex:1;height:6px;background:var(--panel3);border-radius:3px;overflow:hidden}
+.prog .b i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.qtag{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;display:inline-block;margin-bottom:10px}
+.qtext{font-size:20px;line-height:1.7;margin-bottom:6px}
+.gapin{font:inherit;font-size:18px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-bottom:2px solid var(--accent);border-radius:6px;padding:2px 10px;min-width:170px;width:calc(var(--w,12) * 1ch + 30px);max-width:100%;outline:none}
+.gapin:focus{border-color:var(--accent)}
+.gapin.ok{border-color:var(--ok);color:var(--ok)}
+.gapin.bad{border-color:var(--bad);color:var(--bad)}
+.verb{color:var(--muted);font-size:16px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:10px}
+.opt{text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:11px 14px;font-size:15.5px}
+.opt:hover:not(:disabled){background:var(--panel3)}
+.opt.ok{border-color:var(--ok);background:rgba(63,182,122,.14)}
+.opt.bad{border-color:var(--bad);background:rgba(229,83,75,.14)}
+.opt:disabled{cursor:default}
+.fb{margin-top:16px;padding:12px 16px;border-radius:8px;display:none}
+.fb.show{display:block}
+.fb.ok{background:rgba(63,182,122,.12);border:1px solid rgba(63,182,122,.4)}
+.fb.bad{background:rgba(229,83,75,.1);border:1px solid rgba(229,83,75,.4)}
+.fb .t{font-weight:600;margin-bottom:2px}
+.actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.score{font-size:48px;font-weight:700;margin:4px 0}
+.muted{color:var(--muted)}
+.mist{font-size:14px;padding:8px 0;border-bottom:1px solid var(--line)}
+.mist:last-child{border-bottom:0}
+
+/* ---------- Proben-Modus ---------- */
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.btn.on{background:rgba(79,156,249,.18);border-color:var(--accent);color:var(--text)}
+.pbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.pbar .ttl{font-weight:600}
+.timer{font-variant-numeric:tabular-nums;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-weight:600}
+.timer.low{color:var(--bad);border-color:var(--bad)}
+.pdots{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:18px}
+.pd{width:28px;height:28px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);font-size:11.5px;padding:0;color:var(--muted)}
+.pd.done{background:rgba(79,156,249,.22);border-color:var(--accent);color:var(--text)}
+.pd.cur{outline:2px solid var(--text);outline-offset:1px}
+.pd.r{background:rgba(63,182,122,.25);border-color:var(--ok);color:var(--text)}
+.pd.w{background:rgba(229,83,75,.22);border-color:var(--bad);color:var(--text)}
+.opt.sel{border-color:var(--accent);background:rgba(79,156,249,.16)}
+.note{font-size:72px;font-weight:700;line-height:1;margin:6px 0}
+.confirm{margin-top:14px;padding:14px 16px;border:1px solid var(--warn);background:rgba(240,163,58,.08);border-radius:8px}
+.rev{padding:12px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.rev:last-child{border-bottom:0}
+.rev .n{display:inline-block;min-width:26px;color:var(--muted)}
+
+/* ---------- Sätze bilden ---------- */
+.words{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.word{background:var(--panel3);border:1px solid #4b505a;border-radius:8px;padding:6px 14px;font-size:17px;font-weight:500}
+.detask{font-size:16px;color:var(--muted);margin-bottom:12px}
+.detask b{color:var(--text);font-weight:500}
+.sentin{width:100%;font:inherit;font-size:18px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-bottom:2px solid var(--accent);border-radius:8px;padding:10px 14px;outline:none}
+.sentin:focus{border-color:var(--accent)}
+.sentin.ok{border-color:var(--ok)}
+.sentin.bad{border-color:var(--bad)}
+.diff .x{background:rgba(229,83,75,.25);border-radius:3px;padding:0 2px}
+.diff .m{background:rgba(63,182,122,.25);border-radius:3px;padding:0 2px}
+
+/* ---------- Statusleiste ---------- */
+.statusbar{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:6px 16px;background:var(--panel);border-top:1px solid var(--line);font-size:12px;color:var(--muted);flex-wrap:wrap}
+.statusbar .st::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:7px;vertical-align:1px}
+
+@media (max-width:820px){
+  .app{flex-direction:column}
+  .sidebar{width:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px;display:flex;gap:4px;overflow-x:auto;overflow-y:hidden}
+  .sidebar .sec{display:none}
+  .nav{width:auto;flex:none;white-space:nowrap}
+  .nav .lbl small,.nav .pct{display:none}
+  main{padding:16px 14px 32px}
+  .head h2{font-size:22px}
+  .form{grid-template-columns:1fr}
+  .qtext{font-size:18px}
+  .titlebar .sub{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="titlebar">
+  <div class="logo">Tt</div>
+  <div>
+    <h1>TenseTrainer</h1>
+    <div class="sub">Englische Zeitformen – Erklärungen · Beispiele · Übungen</div>
+  </div>
+  <div class="spacer"></div>
+  <div class="chip" id="statChip">Richtig: <b>0</b> / 0</div>
+</header>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main><div class="wrap" id="main"></div></main>
+</div>
+
+<footer class="statusbar">
+  <span class="st" id="status">Bereit</span>
+  <span>Idee und Prompt: Stefan J. Kaiser DM5CQ / OE8KKS · Umsetzung: Claude (Anthropic), 09.–27.11.2026</span>
+</footer>
+
+<script>
+/* =====================================================================
+   INHALTE
+   ===================================================================== */
+const T = [
+{
+  id:'simple-present', name:'Simple Present', de:'einfache Gegenwart', color:'#4f9cf9',
+  short:'immer, oft, regelmäßig',
+  use:['Gewohnheiten und regelmäßige Handlungen','Fakten und allgemeine Wahrheiten','Hobbys, Vorlieben, feste Zustände (wohnen, mögen, wissen)','Fahrpläne und Stundenpläne'],
+  form:[
+    ['bejaht','I / you / we / they <b>play</b> · he / she / it <b>plays</b>'],
+    ['verneint','I <b>don\'t play</b> · he <b>doesn\'t play</b>'],
+    ['Frage','<b>Do</b> you play …? · <b>Does</b> she play …?'],
+  ],
+  rules:['he / she / it – das <b>-s</b> muss mit! (She play<b>s</b>)','nach -s, -sh, -ch, -x, -o → <b>-es</b>: watch<b>es</b>, go<b>es</b>, do<b>es</b>','Konsonant + y → <b>-ies</b>: fly → fl<b>ies</b>, study → stud<b>ies</b>','nach does / doesn\'t steht die <b>Grundform</b>: Does she <b>play</b>? (nicht: plays)'],
+  signal:['always','often','usually','sometimes','never','every day / week / year','on Mondays','once a week'],
+  examples:[
+    ['I play football every Saturday.','Ich spiele jeden Samstag Fußball.'],
+    ['She goes to school every day.','Sie geht jeden Tag zur Schule.'],
+    ['We live in Germany.','Wir leben in Deutschland.'],
+    ['The sun rises in the east.','Die Sonne geht im Osten auf.'],
+    ['My dad doesn\'t like coffee.','Mein Vater mag keinen Kaffee.'],
+    ['Do you often read books?','Liest du oft Bücher?'],
+  ],
+  merk:'<b>Simple Present = immer, oft, regelmäßig.</b> Es ist die häufigste Zeitform im Englischen und in Schulaufgaben meistens die Standardform.',
+  tip:'<b>Lerntrick:</b> „He, she, it – das <i>s</i> muss mit!“',
+  gaps:[
+    {s:'I ___ football every Saturday.',v:'play',a:['play'],h:'every Saturday → Gewohnheit, „I“ ohne -s'},
+    {s:'She ___ to school every day.',v:'go',a:['goes'],h:'she → -s; nach -o → -es'},
+    {s:'The sun ___ in the east.',v:'rise',a:['rises'],h:'Naturgesetz/Fakt → Simple Present'},
+    {s:'My brother ___ fish.',v:'not / like',a:["doesn't like"],h:'he/she/it → doesn\'t + Grundform'},
+    {s:'We usually ___ breakfast at 7 o\'clock.',v:'have',a:['have'],h:'usually → Simple Present'},
+    {s:'He often ___ TV in the evening.',v:'watch',a:['watches'],h:'nach -ch → -es'},
+    {s:'Water ___ at 100 degrees Celsius.',v:'boil',a:['boils'],h:'Fakt → Simple Present'},
+    {s:'They ___ tennis on Mondays.',v:'not / play',a:["don't play"],h:'they → don\'t + Grundform'},
+    {s:'My mum ___ to London twice a year.',v:'fly',a:['flies'],h:'Konsonant + y → -ies'},
+    {s:'___ she speak English?',v:'do',a:['Does'],h:'Frage bei she → Does'},
+  ],
+  mc:[
+    {q:'She ___ to school every day.',o:['go','goes','is going','going'],c:1,x:'every day = regelmäßig → Simple Present; bei she kommt -es dazu.'},
+    {q:'___ you like pizza?',o:['Do','Does','Are','Is'],c:0,x:'Frage mit you → Do.'},
+    {q:'He ___ coffee.',o:["don't drink","doesn't drink","doesn't drinks","not drinks"],c:1,x:'he → doesn\'t + Grundform (ohne -s!).'},
+    {q:'Welches Signalwort gehört zum Simple Present?',o:['now','usually','at the moment','right now'],c:1,x:'usually = normalerweise → Gewohnheit.'},
+    {q:'Cats ___ milk.',o:['likes','like','are liking','is like'],c:1,x:'cats = Mehrzahl (they) → kein -s.'},
+    {q:'My sister ___ in Berlin.',o:['live','lives','living','is live'],c:1,x:'Wohnort ist ein fester Zustand; my sister = she → lives.'},
+  ]
+},
+{
+  id:'present-progressive', name:'Present Progressive', de:'Verlaufsform der Gegenwart', color:'#22b8cf',
+  short:'gerade jetzt',
+  use:['Handlungen, die genau jetzt passieren','vorübergehende Situationen (this week, these days)','Tipp: Wenn du auf Deutsch „gerade“ sagen kannst, passt meist das Present Progressive'],
+  form:[
+    ['Bildung','<b>am / is / are</b> + Verb + <b>-ing</b>'],
+    ['bejaht','I <b>am playing</b> · she <b>is playing</b> · they <b>are playing</b>'],
+    ['verneint','I\'m <b>not</b> playing · she <b>isn\'t</b> playing · they <b>aren\'t</b> playing'],
+    ['Frage','<b>Are</b> you playing …? · <b>Is</b> he playing …?'],
+  ],
+  rules:['stummes -e fällt weg: make → ma<b>king</b>, write → wri<b>ting</b>','kurzer betonter Vokal + Konsonant → verdoppeln: swim → swi<b>mm</b>ing, sit → si<b>tt</b>ing, run → ru<b>nn</b>ing','-ie → -y: lie → l<b>ying</b>','Verben wie <i>like, love, know, want, believe</i> stehen normalerweise <b>nicht</b> in der -ing-Form'],
+  signal:['now','right now','at the moment','currently','Look!','Listen!','today','this week'],
+  examples:[
+    ['I am doing my homework now.','Ich mache gerade meine Hausaufgaben.'],
+    ['She is reading a book at the moment.','Sie liest gerade ein Buch.'],
+    ['They are playing football now.','Sie spielen gerade Fußball.'],
+    ['We are watching a film right now.','Wir schauen gerade einen Film.'],
+    ['Look! It is snowing.','Schau! Es schneit.'],
+    ['Are you listening to me?','Hörst du mir gerade zu?'],
+  ],
+  merk:'<b>Present Progressive = etwas passiert gerade jetzt.</b>',
+  tip:'<b>Lerntrick:</b> Kannst du auf Deutsch „gerade“ einsetzen? → Present Progressive.',
+  gaps:[
+    {s:'I ___ my homework now.',v:'do',a:['am doing'],h:'now → am/is/are + -ing'},
+    {s:'She ___ a book at the moment.',v:'read',a:['is reading'],h:'at the moment → is + -ing'},
+    {s:'They ___ football right now.',v:'play',a:['are playing'],h:'they → are + -ing'},
+    {s:'Look! The baby ___.',v:'sleep',a:['is sleeping'],h:'Look! → es passiert gerade'},
+    {s:'We ___ TV at the moment.',v:'not / watch',a:['are not watching'],h:'we → aren\'t + -ing'},
+    {s:'Listen! Somebody ___.',v:'sing',a:['is singing'],h:'Listen! → gerade jetzt'},
+    {s:'He ___ on the sofa now.',v:'sit',a:['is sitting'],h:'sit → sitting (t verdoppeln)'},
+    {s:'Be quiet! I ___ an email.',v:'write',a:['am writing'],h:'write → writing (e fällt weg)'},
+    {s:'My parents ___ in the lake right now.',v:'swim',a:['are swimming'],h:'swim → swimming (m verdoppeln)'},
+    {s:'It ___ at the moment.',v:'rain',a:['is raining'],h:'it → is + -ing'},
+  ],
+  mc:[
+    {q:'Look! They ___ football.',o:['play','plays','are playing','is playing'],c:2,x:'Look! → gerade jetzt; they → are playing.'},
+    {q:'I ___ a book right now.',o:['read','am reading','is reading','reading'],c:1,x:'I → am + -ing.'},
+    {q:'She ___ TV at the moment.',o:["isn't watching","doesn't watching","not watching","aren't watching"],c:0,x:'Verneinung: is + not + -ing.'},
+    {q:'Welche -ing-Form ist richtig geschrieben?',o:['swiming','makeing','running','siting'],c:2,x:'run → running (n verdoppelt). Richtig wären auch swimming, making, sitting.'},
+    {q:'___ you listening to me?',o:['Do','Are','Is','Does'],c:1,x:'Frage im Present Progressive: Are you …ing?'},
+    {q:'Welches Signalwort gehört zum Present Progressive?',o:['every day','usually','right now','often'],c:2,x:'right now = genau jetzt.'},
+  ]
+},
+{
+  id:'simple-past', name:'Simple Past', de:'einfache Vergangenheit', color:'#f0a33a',
+  short:'passiert und vorbei',
+  use:['Etwas ist passiert und ist beendet','oft mit Zeitangaben der Vergangenheit','Geschichten und Erzählungen (eins nach dem anderen)'],
+  form:[
+    ['regelmäßig','Verb + <b>-ed</b>: play → play<b>ed</b>, visit → visit<b>ed</b>'],
+    ['unregelmäßig','eigene Form lernen: go → <b>went</b>, see → <b>saw</b>'],
+    ['verneint','<b>didn\'t</b> + Grundform: I <b>didn\'t go</b>'],
+    ['Frage','<b>Did</b> + Subjekt + Grundform: <b>Did</b> you <b>see</b> …?'],
+  ],
+  rules:['Endung -e → nur <b>-d</b>: live → live<b>d</b>','kurzer betonter Vokal + Konsonant → verdoppeln: stop → sto<b>pp</b>ed','Konsonant + y → <b>-ied</b>: study → stud<b>ied</b>','nach did / didn\'t immer die <b>Grundform</b>: Did you <b>go</b>? (nicht: went)','gleiche Form für alle Personen – kein -s!'],
+  irregular:[['be','was / were'],['go','went'],['see','saw'],['eat','ate'],['buy','bought'],['have','had'],['come','came'],['take','took'],['make','made'],['write','wrote'],['get','got'],['do','did']],
+  signal:['yesterday','last week / month / year','last night','two days ago','in 2020','on Friday','when I was a child'],
+  examples:[
+    ['I played football yesterday.','Ich spielte gestern Fußball.'],
+    ['She visited her grandmother last weekend.','Sie besuchte ihre Großmutter letztes Wochenende.'],
+    ['We watched a movie last night.','Wir haben gestern Abend einen Film geschaut.'],
+    ['They went to Italy last summer.','Sie fuhren letzten Sommer nach Italien.'],
+    ['He didn\'t come to school yesterday.','Er kam gestern nicht zur Schule.'],
+    ['Did you see the fox?','Hast du den Fuchs gesehen?'],
+  ],
+  merk:'<b>Simple Past = etwas ist schon passiert und vorbei.</b> Für abgeschlossene Handlungen ist es die häufigste Vergangenheitsform.',
+  tip:'<b>Lerntrick:</b> Steht eine Zeitangabe wie <i>yesterday</i> oder <i>ago</i> im Satz, ist das Simple Past fast immer richtig.',
+  gaps:[
+    {s:'I ___ football yesterday.',v:'play',a:['played'],h:'yesterday → Simple Past, regelmäßig -ed'},
+    {s:'She ___ her grandmother last weekend.',v:'visit',a:['visited'],h:'last weekend → -ed'},
+    {s:'We ___ a movie last night.',v:'watch',a:['watched'],h:'last night → -ed'},
+    {s:'They ___ to Italy last summer.',v:'go',a:['went'],h:'go → went (unregelmäßig)'},
+    {s:'He ___ to school yesterday.',v:'not / come',a:["didn't come"],h:'didn\'t + Grundform'},
+    {s:'I ___ a new bike two days ago.',v:'buy',a:['bought'],h:'buy → bought (unregelmäßig)'},
+    {s:'We ___ pizza on Friday.',v:'eat',a:['ate'],h:'eat → ate (unregelmäßig)'},
+    {s:'She ___ the car at the traffic lights.',v:'stop',a:['stopped'],h:'stop → stopped (p verdoppeln)'},
+    {s:'My friend ___ a fox in the forest last week.',v:'see',a:['saw'],h:'see → saw (unregelmäßig)'},
+    {s:'___ you see the film yesterday?',v:'do',a:['Did'],h:'Frage im Simple Past → Did'},
+  ],
+  mc:[
+    {q:'We ___ pizza on Friday.',o:['eat','ate','eated','are eating'],c:1,x:'eat ist unregelmäßig: eat – ate – eaten.'},
+    {q:'Did you ___ the film?',o:['saw','see','seen','seeing'],c:1,x:'Nach did steht immer die Grundform.'},
+    {q:'She ___ to the party.',o:["didn't go","didn't went","not went","doesn't went"],c:0,x:'didn\'t + Grundform (go, nicht went).'},
+    {q:'Welches Signalwort gehört zum Simple Past?',o:['now','tomorrow','last week','every day'],c:2,x:'last week = letzte Woche → abgeschlossen.'},
+    {q:'Simple Past von „study“:',o:['studyed','studied','studed','studid'],c:1,x:'Konsonant + y → -ied.'},
+    {q:'Yesterday I ___ my grandma.',o:['visit','visited','am visiting','will visit'],c:1,x:'yesterday → Simple Past.'},
+  ]
+},
+{
+  id:'past-progressive', name:'Past Progressive', de:'Verlaufsform der Vergangenheit', color:'#e8743b',
+  short:'war gerade dabei',
+  use:['Eine Handlung war zu einem bestimmten Zeitpunkt in der Vergangenheit gerade im Gange','Hintergrundhandlung, die von einer anderen (Simple Past) unterbrochen wird','zwei Handlungen liefen gleichzeitig ab (while)'],
+  form:[
+    ['Bildung','<b>was / were</b> + Verb + <b>-ing</b>'],
+    ['bejaht','I / he / she / it <b>was playing</b> · you / we / they <b>were playing</b>'],
+    ['verneint','he <b>wasn\'t</b> playing · they <b>weren\'t</b> playing'],
+    ['Frage','<b>Was</b> she playing …? · <b>Were</b> you playing …?'],
+  ],
+  rules:['was bei I, he, she, it – were bei you, we, they','<b>when</b> + Simple Past: die kurze, unterbrechende Handlung','<b>while</b> + Past Progressive: die länger laufende Handlung','Schreibregeln für -ing wie beim Present Progressive'],
+  signal:['while','when','at 8 o\'clock yesterday','all evening','at that moment','yesterday at this time'],
+  examples:[
+    ['I was watching TV when the phone rang.','Ich sah gerade fern, als das Telefon klingelte.'],
+    ['At 8 o\'clock yesterday we were having dinner.','Gestern um 8 Uhr aßen wir gerade zu Abend.'],
+    ['While she was cooking, he was laying the table.','Während sie kochte, deckte er den Tisch.'],
+    ['It was raining all evening.','Es regnete den ganzen Abend.'],
+    ['They weren\'t sleeping when I came home.','Sie schliefen nicht, als ich heimkam.'],
+    ['What were you doing at 5 pm?','Was hast du um 17 Uhr gerade gemacht?'],
+  ],
+  merk:'<b>Past Progressive = war gerade dabei.</b> Die lange Handlung läuft (was/were + -ing), die kurze kommt dazwischen (Simple Past).',
+  tip:'<b>Lerntrick:</b> „Ich war gerade dabei, …, als …“ → Past Progressive + when + Simple Past.',
+  gaps:[
+    {s:'At 8 o\'clock yesterday I ___ breakfast.',v:'have',a:['was having'],h:'bestimmter Zeitpunkt → was + -ing'},
+    {s:'They ___ cards when the phone rang.',v:'play',a:['were playing'],h:'lange Handlung, unterbrochen → were + -ing'},
+    {s:'While she ___, he was laying the table.',v:'cook',a:['was cooking'],h:'while → Past Progressive'},
+    {s:'We ___ TV when the lights went out.',v:'watch',a:['were watching'],h:'we → were + -ing'},
+    {s:'He ___ when I called him.',v:'not / sleep',a:["wasn't sleeping"],h:'he → wasn\'t + -ing'},
+    {s:'It ___ all evening yesterday.',v:'rain',a:['was raining'],h:'all evening → Verlauf'},
+    {s:'I ___ home when I met Tom.',v:'walk',a:['was walking'],h:'lange Handlung → was + -ing'},
+    {s:'The children ___ in the lake at 3 pm.',v:'swim',a:['were swimming'],h:'swim → swimming'},
+    {s:'While we ___ for the bus, it started to snow.',v:'wait',a:['were waiting'],h:'while → Past Progressive'},
+    {s:'My dad ___ the newspaper when I came in.',v:'read',a:['was reading'],h:'unterbrochene Handlung'},
+  ],
+  mc:[
+    {q:'I ___ TV when you called.',o:['watched','was watching','were watching','am watching'],c:1,x:'Lange Handlung wird unterbrochen → was + -ing.'},
+    {q:'At 5 pm yesterday they ___ football, so they didn\'t hear the phone.',o:['was playing','were playing','are playing','play'],c:1,x:'Zeitpunkt in der Vergangenheit, Handlung war im Gange; they → were.'},
+    {q:'While I ___ a shower, the doorbell rang.',o:['took','was taking','were taking','take'],c:1,x:'while → Past Progressive.'},
+    {q:'„I was reading when the phone rang.“ – Welche Handlung unterbricht?',o:['I was reading','the phone rang'],c:1,x:'Die kurze Handlung (Simple Past) unterbricht die lange.'},
+    {q:'We ___ sleeping.',o:['was','were','are','did'],c:1,x:'we → were.'},
+    {q:'She ___ when I arrived.',o:["wasn't working","didn't working","weren't working","not was working"],c:0,x:'she → wasn\'t + -ing.'},
+  ]
+},
+{
+  id:'will-future', name:'Future I (will)', de:'Zukunft mit will', color:'#a78bfa',
+  short:'Vermutung, spontan, Versprechen',
+  use:['Vorhersagen und Vermutungen (oft mit I think, probably, maybe)','spontane Entscheidungen im Moment des Sprechens','Versprechen, Angebote, Bitten','Tatsachen in der Zukunft (I will be 14 next year)'],
+  form:[
+    ['Bildung','<b>will</b> + Grundform (für alle Personen gleich)'],
+    ['bejaht','I <b>will help</b> · she <b>will help</b> · kurz: I<b>\'ll</b> help'],
+    ['verneint','<b>won\'t</b> (= will not) + Grundform: I <b>won\'t</b> tell'],
+    ['Frage','<b>Will</b> you help me?'],
+  ],
+  rules:['nach will steht immer die <b>Grundform</b> – kein -s, kein to, kein -ing','will not → <b>won\'t</b> (nicht: willn\'t)','Achtung: deutsches „ich will“ = I <b>want</b>, nicht I will!'],
+  signal:['I think','I\'m sure','probably','maybe / perhaps','tomorrow','next year','in 2050','soon'],
+  examples:[
+    ['I think it will rain tomorrow.','Ich glaube, morgen wird es regnen.'],
+    ['Don\'t worry, I\'ll help you.','Keine Sorge, ich helfe dir.'],
+    ['The phone is ringing. – I\'ll answer it!','Das Telefon klingelt. – Ich geh ran!'],
+    ['I promise I won\'t tell anyone.','Ich verspreche, ich sage es niemandem.'],
+    ['Maybe she will call you later.','Vielleicht ruft sie dich später an.'],
+    ['Will you open the window, please?','Machst du bitte das Fenster auf?'],
+  ],
+  merk:'<b>will = Vermutung, spontane Entscheidung, Versprechen.</b> Es gibt noch keinen festen Plan.',
+  tip:'<b>Falle:</b> „Ich will ein Eis“ heißt <i>I want an ice cream</i> – nicht <i>I will</i>!',
+  gaps:[
+    {s:'I think it ___ tomorrow.',v:'rain',a:['will rain'],h:'I think → Vermutung → will'},
+    {s:'Don\'t worry, I ___ you.',v:'help',a:['will help'],h:'Angebot/Versprechen → will'},
+    {s:'Maybe she ___ you later.',v:'call',a:['will call'],h:'maybe → will'},
+    {s:'I\'m sure you ___ the test.',v:'pass',a:['will pass'],h:'I\'m sure → Vorhersage'},
+    {s:'He ___ to the party.',v:'not / come',a:["won't come"],h:'will not = won\'t'},
+    {s:'The phone is ringing. – I ___ it!',v:'answer',a:['will answer'],h:'spontane Entscheidung → will'},
+    {s:'In 2050 people ___ on Mars.',v:'live',a:['will live'],h:'Vorhersage → will'},
+    {s:'I promise I ___ anyone.',v:'not / tell',a:["won't tell"],h:'Versprechen, verneint → won\'t'},
+    {s:'Perhaps we ___ again next year.',v:'meet',a:['will meet'],h:'perhaps → will'},
+    {s:'I\'m hungry. – Wait, I ___ you a sandwich.',v:'make',a:['will make'],h:'spontanes Angebot → will'},
+  ],
+  mc:[
+    {q:'„It\'s cold in here.“ – „I ___ close the window.“',o:['am going to','will','closed','am closing'],c:1,x:'Spontane Entscheidung im Moment des Sprechens → will.'},
+    {q:'I ___ help you, I promise.',o:['will','going to','am','would to'],c:0,x:'Versprechen → will.'},
+    {q:'Verneinung von will:',o:["willn't","won't","don't will","not will"],c:1,x:'will not → won\'t.'},
+    {q:'I think Germany ___ the match.',o:['will win','wills win','is win','will wins'],c:0,x:'Vermutung → will + Grundform.'},
+    {q:'Nach will steht …',o:['Verb + -ing','die Grundform','Verb + -ed','to + Verb'],c:1,x:'will + Grundform: I will go.'},
+    {q:'Welches Signalwort passt zu will?',o:['yesterday','probably','now','last year'],c:1,x:'probably = wahrscheinlich → Vermutung.'},
+  ]
+},
+{
+  id:'going-to-future', name:'Going to Future', de:'Zukunft mit going to', color:'#e879a8',
+  short:'Plan oder klares Anzeichen',
+  use:['Pläne und Absichten, die schon vorher feststanden','Vorhersagen mit sichtbarem Anzeichen (Look at the clouds!)'],
+  form:[
+    ['Bildung','<b>am / is / are + going to</b> + Grundform'],
+    ['bejaht','I <b>am going to visit</b> · she <b>is going to visit</b> · they <b>are going to visit</b>'],
+    ['verneint','I\'m <b>not</b> going to … · she <b>isn\'t</b> going to … · they <b>aren\'t</b> going to …'],
+    ['Frage','<b>Are</b> you going to …? · <b>Is</b> he going to …?'],
+  ],
+  rules:['am / is / are nicht vergessen: She <b>is</b> going to … (nicht: She going to)','nach going to steht die <b>Grundform</b>','Unterschied zu will: Bei going to ist die Entscheidung <b>schon gefallen</b> oder man <b>sieht</b>, dass es passiert'],
+  signal:['tonight','tomorrow','next week / weekend','this summer','Look!','Be careful!','soon'],
+  examples:[
+    ['I am going to visit my aunt next weekend.','Ich werde nächstes Wochenende meine Tante besuchen.'],
+    ['Look at the clouds! It\'s going to rain.','Schau dir die Wolken an! Es wird gleich regnen.'],
+    ['We are going to buy a new car next month.','Wir werden nächsten Monat ein neues Auto kaufen.'],
+    ['She is going to study medicine.','Sie wird Medizin studieren.'],
+    ['Be careful! You\'re going to fall!','Pass auf! Du fällst gleich!'],
+    ['Are you going to watch the match tonight?','Schaust du dir heute Abend das Spiel an?'],
+  ],
+  merk:'<b>going to = Plan steht schon fest oder man sieht es kommen.</b>',
+  tip:'<b>Lerntrick:</b> Hast du es schon vorher beschlossen? → going to. Entscheidest du gerade erst? → will.',
+  gaps:[
+    {s:'I ___ my aunt next weekend.',v:'visit',a:['am going to visit'],h:'Plan → am going to'},
+    {s:'Look at the clouds! It ___.',v:'rain',a:['is going to rain'],h:'sichtbares Anzeichen → going to'},
+    {s:'We ___ a new car next month.',v:'buy',a:['are going to buy'],h:'Plan; we → are going to'},
+    {s:'She ___ medicine after school.',v:'study',a:['is going to study'],h:'Absicht → is going to'},
+    {s:'They ___ to the party.',v:'not / come',a:["aren't going to come"],h:'they → aren\'t going to'},
+    {s:'Be careful! You ___!',v:'fall',a:['are going to fall'],h:'man sieht es kommen → going to'},
+    {s:'He ___ Spanish this summer.',v:'learn',a:['is going to learn'],h:'Plan → is going to'},
+    {s:'I ___ a film tonight – I\'ve already bought the ticket.',v:'watch',a:['am going to watch'],h:'Ticket gekauft = Plan → going to'},
+    {s:'Watch out! The vase ___!',v:'fall',a:['is going to fall'],h:'Anzeichen → going to'},
+    {s:'My parents ___ the kitchen on Saturday.',v:'paint',a:['are going to paint'],h:'Plan → are going to'},
+  ],
+  mc:[
+    {q:'Look at those clouds! It ___.',o:['will rain','is going to rain','rains','rained'],c:1,x:'Sichtbares Anzeichen → going to.'},
+    {q:'We have booked the tickets. We ___ to Paris.',o:['will fly','are going to fly','fly','flew'],c:1,x:'Tickets gebucht = fester Plan → going to.'},
+    {q:'She ___ going to study.',o:['are','is','am','be'],c:1,x:'she → is going to.'},
+    {q:'Welche Form nimmst du für einen Plan, den du schon vorher gemacht hast?',o:['will','going to','Simple Past','Past Progressive'],c:1,x:'Vorher beschlossen → going to.'},
+    {q:'I ___ going to watch TV tonight.',o:['am not',"don't",'not',"isn't"],c:0,x:'I → am not going to.'},
+    {q:'Be careful! You ___ fall!',o:['will','are going to','go to','is going to'],c:1,x:'Man sieht die Gefahr → are going to.'},
+  ]
+}
+];
+
+/* Vergleiche */
+const CMP = [
+{
+  id:'cmp-present', title:'Simple Present vs. Present Progressive', a:0, b:1,
+  intro:'Zwischen den beiden benutzt man im Englischen das <b>Simple Present häufiger</b>. In Schulaufgaben ist es meistens die Standardform – nur wenn etwas gerade passiert, nimmst du das Present Progressive.',
+  rows:[['I play football every Saturday.','I am playing football now.'],['She reads books every evening.','She is reading a book right now.'],['They go to school every day.','They are going to school now.'],['We watch TV in the evening.','We are watching TV at the moment.']],
+  merk:'<b>Simple Present</b> = immer, oft, regelmäßig<br><b>Present Progressive</b> = gerade jetzt',
+  sigA:['always','often','usually','sometimes','every day/week/year'], sigB:['now','right now','at the moment','currently']
+},
+{
+  id:'cmp-past-now', title:'Simple Past vs. Present Progressive', a:2, b:1,
+  intro:'Wenn man über <b>abgeschlossene Handlungen in der Vergangenheit</b> spricht, wird das Simple Past verwendet. Das Present Progressive beschreibt dagegen, was <b>jetzt gerade</b> passiert.',
+  rows:[['I played football yesterday.','I am playing football now.'],['She watched TV last night.','She is watching TV now.'],['We ate pizza on Friday.','We are eating pizza now.']],
+  merk:'<b>Simple Past</b> = etwas ist schon passiert und vorbei<br><b>Present Progressive</b> = etwas passiert gerade jetzt',
+  sigA:['yesterday','last week','two days ago'], sigB:['now','right now','at the moment'],
+  tip:'<b>Kleiner Lerntrick:</b> Wenn du auf Deutsch „gerade“ sagen kannst, brauchst du oft das Present Progressive. Wenn die Handlung abgeschlossen ist, nimmst du meistens das Simple Past. 😊'
+},
+{
+  id:'cmp-past', title:'Simple Past vs. Past Progressive', a:2, b:3,
+  intro:'Beide Zeitformen stehen in der Vergangenheit. Das Simple Past erzählt, <b>was passierte</b> – das Past Progressive beschreibt, <b>was gerade im Gange war</b>.',
+  rows:[['I watched TV yesterday.','I was watching TV when you called.'],['The phone rang.','I was having a shower when the phone rang.'],['She cooked dinner.','She was cooking while he was laying the table.']],
+  merk:'<b>Simple Past</b> = kurze oder abgeschlossene Handlung<br><b>Past Progressive</b> = lange Handlung, die gerade lief (oft unterbrochen)',
+  sigA:['yesterday','last week','when + kurze Handlung'], sigB:['while','at 8 o\'clock yesterday','all evening']
+},
+{
+  id:'cmp-future', title:'will vs. going to', a:4, b:5,
+  intro:'Beide drücken Zukunft aus. Entscheidend ist: Steht der Plan <b>schon fest</b> (going to) oder entscheidest du <b>gerade spontan</b> bzw. vermutest nur (will)?',
+  rows:[['It\'s hot. – I\'ll open the window.','I\'m going to open a shop next year.'],['I think it will rain tomorrow.','Look at the clouds! It\'s going to rain.'],['Maybe I\'ll visit you.','I\'m going to visit you on Sunday – I\'ve bought the ticket.']],
+  merk:'<b>will</b> = spontan, Vermutung, Versprechen<br><b>going to</b> = Plan steht fest oder man sieht es kommen',
+  sigA:['I think','probably','maybe','I promise'], sigB:['Look!','Be careful!','schon geplant']
+}
+];
+
+/* „Welche Zeitform?“ – Satz einer Zeitform zuordnen */
+const WHICH = [
+  ['She goes swimming every Tuesday.',0],['Listen! The birds are singing.',1],['We visited Rome two years ago.',2],
+  ['I was sleeping when the alarm went off.',3],['I think you will like this film.',4],['Look! That dog is going to jump into the water.',5],
+  ['Water freezes at 0 °C.',0],['Sorry, I can\'t talk – I\'m driving right now.',1],['Columbus reached America in 1492.',2],
+  ['While Tom was reading, his sister was playing the piano.',3],['Don\'t worry, I\'ll carry your bag.',4],['We are going to move to Munich next summer.',5],
+  ['My dad never drinks coffee.',0],['They are building a new house at the moment.',1],['Did you finish your homework yesterday?',2],
+  ['What were you doing at 9 pm last night?',3],['I promise I won\'t be late.',4],['She has bought paint – she is going to paint her room.',5]
+];
+
+/* ---------- Erweiterter Aufgabenpool ---------- */
+const EXTRA = {
+'simple-present':{
+ gaps:[
+  {s:'My grandparents ___ in a small village.',v:'live',a:['live'],h:'grandparents = they → kein -s'},
+  {s:'She never ___ meat.',v:'eat',a:['eats'],h:'never → Simple Present; she → -s'},
+  {s:'___ your brother play the guitar?',v:'do',a:['Does'],h:'your brother = he → Does'},
+  {s:'The shop ___ at 9 o\'clock.',v:'open',a:['opens'],h:'Öffnungszeiten/Fahrplan → Simple Present'},
+  {s:'I ___ this word.',v:'not / understand',a:["don't understand"],h:'I → don\'t + Grundform'},
+  {s:'He ___ his car every Sunday.',v:'wash',a:['washes'],h:'nach -sh → -es'},
+  {s:'Our teacher ___ three languages.',v:'speak',a:['speaks'],h:'Fähigkeit/Fakt; he/she → -s'},
+  {s:'The bus ___ at 7:15 every morning.',v:'leave',a:['leaves'],h:'Fahrplan → Simple Present'},
+  {s:'My cat ___ water.',v:'not / like',a:["doesn't like"],h:'it → doesn\'t + Grundform'},
+  {s:'We sometimes ___ to the cinema on Fridays.',v:'go',a:['go'],h:'sometimes → Simple Present; we ohne -s'},
+  {s:'Mr Brown ___ maths at our school.',v:'teach',a:['teaches'],h:'nach -ch → -es'},
+  {s:'Lisa ___ her little brother to school every day.',v:'carry',a:['carries'],h:'Konsonant + y → -ies'},
+ ],
+ mc:[
+  {q:'Tom ___ his homework every afternoon.',o:['do','does','doing','is do'],c:1,x:'Tom = he → does.'},
+  {q:'We ___ go to school on Sundays.',o:["don't","doesn't","aren't","not"],c:0,x:'we → don\'t + Grundform.'},
+  {q:'Where ___ your parents work?',o:['does','do','are','is'],c:1,x:'your parents = they → do.'},
+  {q:'Welcher Satz ist richtig?',o:['She haves a dog.','She has a dog.','She is having a dog.','She have a dog.'],c:1,x:'have → has bei he/she/it; „besitzen“ steht nicht in der -ing-Form.'},
+  {q:'The earth ___ around the sun.',o:['go','goes','is going to','went'],c:1,x:'Naturgesetz → Simple Present.'},
+  {q:'I ___ know the answer.',o:["doesn't","don't","am not","not"],c:1,x:'I → don\'t; know steht nicht in der -ing-Form.'},
+ ]},
+'present-progressive':{
+ gaps:[
+  {s:'Mum ___ dinner at the moment.',v:'cook',a:['is cooking'],h:'at the moment → is + -ing'},
+  {s:'Why ___ you laughing?',v:'be',a:['are'],h:'Frage im Present Progressive: are you …ing?'},
+  {s:'I ___ today – I\'m on holiday.',v:'not / work',a:['am not working'],h:'vorübergehend → am not + -ing'},
+  {s:'The children ___ in the garden right now.',v:'run',a:['are running'],h:'run → running (n verdoppeln)'},
+  {s:'Peter ___ a cake now.',v:'make',a:['is making'],h:'make → making (e fällt weg)'},
+  {s:'Look! The dog ___ in the sun.',v:'lie',a:['is lying'],h:'lie → lying'},
+  {s:'We ___ for the bus at the moment.',v:'wait',a:['are waiting'],h:'we → are + -ing'},
+  {s:'Hurry up! Everybody ___ for you.',v:'wait',a:['is waiting'],h:'everybody = Einzahl → is'},
+  {s:'She ___ on the phone right now.',v:'talk',a:['is talking'],h:'right now → is + -ing'},
+  {s:'I ___ for my English test this week.',v:'learn',a:['am learning'],h:'this week = vorübergehend'},
+  {s:'They ___ to the teacher now.',v:'not / listen',a:["aren't listening"],h:'they → aren\'t + -ing'},
+ ],
+ mc:[
+  {q:'Where is Dad? – He ___ the car.',o:['washes','is washing','wash','washing'],c:1,x:'Er ist gerade dabei → is washing.'},
+  {q:'Look! It ___.',o:['snows','is snowing','snow','are snowing'],c:1,x:'Look! → gerade jetzt.'},
+  {q:'Die -ing-Form von „lie“:',o:['lieing','liing','lying','lyeing'],c:2,x:'-ie wird zu -y: lying.'},
+  {q:'We ___ dinner right now.',o:['have','are having','is having','has'],c:1,x:'we → are + -ing.'},
+  {q:'Welcher Satz ist richtig?',o:['I am knowing the answer.','I know the answer.','I knowing the answer.','I am know the answer.'],c:1,x:'know steht normalerweise nicht in der -ing-Form.'},
+  {q:'What ___ you doing?',o:['do','are','is','does'],c:1,x:'What are you doing? = Was machst du gerade?'},
+ ]},
+'simple-past':{
+ gaps:[
+  {s:'I ___ a great time at the party.',v:'have',a:['had'],h:'have → had'},
+  {s:'We ___ a lot of photos on our trip.',v:'take',a:['took'],h:'take → took'},
+  {s:'She ___ a letter to her friend yesterday.',v:'write',a:['wrote'],h:'write → wrote'},
+  {s:'The film ___ at 8 pm last night.',v:'start',a:['started'],h:'regelmäßig → -ed'},
+  {s:'Last summer we ___ at a hotel by the sea.',v:'stay',a:['stayed'],h:'Vokal + y → einfach -ed'},
+  {s:'He ___ his homework yesterday.',v:'not / do',a:["didn't do"],h:'didn\'t + Grundform'},
+  {s:'They ___ home late last night.',v:'come',a:['came'],h:'come → came'},
+  {s:'I ___ ill last week.',v:'be',a:['was'],h:'I → was'},
+  {s:'My parents ___ in London in 2019.',v:'be',a:['were'],h:'they → were'},
+  {s:'Ben ___ to call you an hour ago.',v:'try',a:['tried'],h:'Konsonant + y → -ied'},
+  {s:'Where ___ you go last weekend?',v:'do',a:['did'],h:'Frage → did + Grundform'},
+ ],
+ mc:[
+  {q:'They ___ at home yesterday.',o:['was','were','are','did'],c:1,x:'they → were.'},
+  {q:'I ___ my keys last week.',o:['lose','lost','losed','did lost'],c:1,x:'lose → lost (unregelmäßig).'},
+  {q:'When ___ you arrive?',o:['do','did','was','are'],c:1,x:'Frage in der Vergangenheit → did.'},
+  {q:'Simple Past von „plan“:',o:['planed','planned','planing','plann'],c:1,x:'kurzer Vokal + Konsonant → verdoppeln.'},
+  {q:'We ___ like the film.',o:["didn't","don't","weren't","wasn't"],c:0,x:'Verneinung mit Vollverb → didn\'t + Grundform.'},
+  {q:'Two days ago she ___ a new dress.',o:['buys','buyed','bought','is buying'],c:2,x:'ago → Simple Past; buy → bought.'},
+ ]},
+'past-progressive':{
+ gaps:[
+  {s:'At midnight we were still ___.',v:'dance',a:['dancing'],h:'dance → dancing (e fällt weg)'},
+  {s:'She ___ to work when she saw the accident.',v:'drive',a:['was driving'],h:'lange Handlung → was + -ing'},
+  {s:'While I ___ my homework, my brother was playing games.',v:'do',a:['was doing'],h:'while → Past Progressive'},
+  {s:'The sun ___ when we left the house.',v:'shine',a:['was shining'],h:'Hintergrund → was + -ing'},
+  {s:'They ___ when the teacher explained the task.',v:'not / listen',a:["weren't listening"],h:'they → weren\'t + -ing'},
+  {s:'I ___ to Anna when the bus came.',v:'talk',a:['was talking'],h:'unterbrochene Handlung'},
+  {s:'What ___ you doing at 10 o\'clock last night?',v:'be',a:['were'],h:'you → were'},
+  {s:'Grandpa ___ on the sofa when we arrived.',v:'sleep',a:['was sleeping'],h:'he → was + -ing'},
+  {s:'We ___ in the garden when it started to rain.',v:'sit',a:['were sitting'],h:'sit → sitting'},
+  {s:'Yesterday at this time I ___ to Spain.',v:'fly',a:['was flying'],h:'bestimmter Zeitpunkt → was + -ing'},
+ ],
+ mc:[
+  {q:'While Tom ___, Lisa was reading.',o:['cooked','was cooking','were cooking','cooks'],c:1,x:'Zwei gleichzeitige Handlungen mit while → Past Progressive.'},
+  {q:'___ you sleeping when I called?',o:['Was','Were','Did','Are'],c:1,x:'you → were.'},
+  {q:'It ___ when we went out.',o:['was raining','were raining','is raining','rains'],c:0,x:'Hintergrund in der Vergangenheit; it → was.'},
+  {q:'Welches Wort leitet die längere, laufende Handlung ein?',o:['when','while','ago','yesterday'],c:1,x:'while = während → Past Progressive.'},
+  {q:'I ___ dinner when the lights went out.',o:['was having','have','were having','am having'],c:0,x:'I → was + -ing.'},
+  {q:'„Ich schlief gerade, als …“ heißt:',o:['I slept, when …','I was sleeping when …','I am sleeping when …','I were sleeping when …'],c:1,x:'„gerade dabei“ in der Vergangenheit → was + -ing.'},
+ ]},
+'will-future':{
+ gaps:[
+  {s:'I\'m tired. I think I ___ to bed.',v:'go',a:['will go'],h:'spontane Entscheidung → will'},
+  {s:'You ___ this book, I\'m sure.',v:'love',a:['will love'],h:'I\'m sure → Vorhersage'},
+  {s:'It\'s late. I ___ you home.',v:'drive',a:['will drive'],h:'spontanes Angebot → will'},
+  {s:'Next year I ___ 15.',v:'be',a:['will be'],h:'Tatsache in der Zukunft → will be'},
+  {s:'They probably ___ the match.',v:'not / win',a:["won't win"],h:'probably → will; verneint won\'t'},
+  {s:'I ___ you tonight, I promise.',v:'phone',a:['will phone'],h:'Versprechen → will'},
+  {s:'Maybe it ___ at Christmas.',v:'snow',a:['will snow'],h:'maybe → will'},
+  {s:'In the future, cars ___ themselves.',v:'drive',a:['will drive'],h:'Vorhersage → will'},
+  {s:'I\'m sure you ___ late.',v:'not / be',a:["won't be"],h:'won\'t + Grundform'},
+  {s:'„What would you like?“ – „I ___ a cola, please.“',v:'have',a:['will have'],h:'spontane Entscheidung beim Bestellen → I\'ll have'},
+ ],
+ mc:[
+  {q:'„We need milk.“ – „OK, I ___ buy some.“',o:['will','am going to','buy','bought'],c:0,x:'Spontan entschieden → will.'},
+  {q:'I think it ___ cold tomorrow.',o:['is','will be','will is','be'],c:1,x:'will + Grundform be.'},
+  {q:'„Ich will ein neues Handy.“ heißt:',o:['I will a new phone.','I want a new phone.','I will want new phone.','I am wanting a new phone.'],c:1,x:'deutsches „wollen“ = want!'},
+  {q:'She ___ come, I\'m sure.',o:["won't","willn't","doesn't will","not will"],c:0,x:'will not → won\'t.'},
+  {q:'Maybe we ___ in a big city one day.',o:['will live','will lives','are live','living'],c:0,x:'will + Grundform, kein -s.'},
+  {q:'Welcher Satz ist ein Versprechen?',o:['I\'m going to paint my room.','I will always help you.','I am painting my room.','I painted my room.'],c:1,x:'Versprechen → will.'},
+ ]},
+'going-to-future':{
+ gaps:[
+  {s:'I ___ spaghetti tonight – I\'ve already bought everything.',v:'cook',a:['am going to cook'],h:'schon vorbereitet → going to'},
+  {s:'Look at that car! It ___.',v:'crash',a:['is going to crash'],h:'Anzeichen → going to'},
+  {s:'We ___ a party on Saturday.',v:'have',a:['are going to have'],h:'Plan → are going to'},
+  {s:'I ___ that film – it\'s too scary.',v:'not / watch',a:["am not going to watch"],h:'Entscheidung steht fest → going to'},
+  {s:'He\'s carrying a ball. He ___ football.',v:'play',a:['is going to play'],h:'man sieht es → going to'},
+  {s:'They ___ to Canada next summer.',v:'travel',a:['are going to travel'],h:'Plan → are going to'},
+  {s:'My sister ___ married in June.',v:'get',a:['is going to get'],h:'fester Plan → is going to'},
+  {s:'___ you going to visit Grandma tomorrow?',v:'be',a:['Are'],h:'Frage: Are you going to …?'},
+  {s:'The sky is black. There ___ a storm.',v:'be',a:['is going to be'],h:'Anzeichen → is going to be'},
+  {s:'She has bought paint. She ___ her room.',v:'paint',a:['is going to paint'],h:'Farbe gekauft = Plan'},
+ ],
+ mc:[
+  {q:'He\'s taken his towel. He ___ swim.',o:['will','is going to','are going to','goes to'],c:1,x:'Anzeichen/Plan → is going to.'},
+  {q:'___ they going to come?',o:['Is','Are','Do','Will'],c:1,x:'they → Are.'},
+  {q:'Nach „going to“ steht …',o:['die Grundform','Verb + -ing','Verb + -ed','Verb + -s'],c:0,x:'going to + Grundform: going to play.'},
+  {q:'I\'ve decided: I ___ learn the guitar.',o:['will','am going to','going to','learning'],c:1,x:'schon entschieden → am going to.'},
+  {q:'Look out! You ___ hit the tree!',o:['will','are going to','is going to','go'],c:1,x:'man sieht es kommen → are going to.'},
+  {q:'We ___ going to stay at home.',o:["aren't","don't","isn't","not"],c:0,x:'we → aren\'t going to.'},
+ ]}
+};
+T.forEach(t=>{ const e=EXTRA[t.id]; if(e){ t.gaps.push(...e.gaps); t.mc.push(...e.mc); } });
+WHICH.push(
+  ['He usually walks to work.',0],['Why are you crying?',1],['I lost my phone last Monday.',2],
+  ['The kids were playing outside when it got dark.',3],['Maybe it will snow tomorrow.',4],['I\'ve packed my bag – I\'m going to leave soon.',5],
+  ['Does your sister like horses?',0],['Shh! I\'m trying to concentrate.',1],['We didn\'t have time yesterday.',2],
+  ['At 6 o\'clock she was still working.',3],['I\'m sure you won\'t regret it.',4],['Watch out! You\'re going to drop the plates!',5],
+  ['Elephants live for a long time.',0],['My brother is studying in Vienna this term.',1],['Who called you last night?',2],
+  ['Were they watching the match when you arrived?',3],['I think I\'ll take the red one.',4],['Are you going to buy that jacket?',5]
+);
+/* ---------- Sätze bilden: Stichwörter → kompletter englischer Satz ----------
+   t = Zeitform (0 Simple Present, 1 Present Progressive, 2 Simple Past,
+   3 Past Progressive, 4 will, 5 going to) · a = akzeptierte Lösungen */
+const SENT = [
+ // Reise nach Australien
+ {w:'flight / long / very',de:'Der Flug war sehr lang.',t:2,a:['The flight was very long.']},
+ {w:'Sydney / arrived / yesterday',de:'Ich bin gestern in Sydney angekommen.',t:2,a:['I arrived in Sydney yesterday.','Yesterday I arrived in Sydney.']},
+ {w:'weather / hot / sunny',de:'Das Wetter ist heiß und sonnig.',t:0,a:['The weather is hot and sunny.']},
+ {w:'saw / kangaroos / first / time',de:'Ich habe zum ersten Mal Kängurus gesehen.',t:2,a:['I saw kangaroos for the first time.','For the first time I saw kangaroos.']},
+ {w:'tomorrow / going / beach',de:'Morgen gehe ich an den Strand.',t:5,a:['Tomorrow I am going to go to the beach.','I am going to go to the beach tomorrow.','Tomorrow I am going to the beach.','I am going to the beach tomorrow.']},
+ {w:'food / delicious / expensive',de:'Das Essen ist lecker, aber teuer.',t:0,a:['The food is delicious but expensive.','The food is delicious, but it is expensive.']},
+ {w:'wish / here',de:'Ich wünschte, du wärst hier.',t:0,a:['I wish you were here.'],h:'Feste Wendung auf Postkarten: I wish you were here.'},
+ {w:'hotel / near / beach / stay',de:'Wir wohnen gerade in einem Hotel nahe am Strand.',t:1,a:['We are staying at a hotel near the beach.','We are staying in a hotel near the beach.']},
+ {w:'surf / learn / this week',de:'Diese Woche lerne ich surfen.',t:1,a:['I am learning to surf this week.','This week I am learning to surf.','I am learning how to surf this week.','This week I am learning how to surf.']},
+ {w:'Opera House / visit / tomorrow / going',de:'Morgen werden wir das Opernhaus besichtigen. (geplant)',t:5,a:['We are going to visit the Opera House tomorrow.','Tomorrow we are going to visit the Opera House.']},
+ {w:'swim / sea / when / shark / see',de:'Wir schwammen gerade im Meer, als wir einen Hai sahen.',t:3,a:['We were swimming in the sea when we saw a shark.']},
+ {w:'koala / sleep / tree / look',de:'Schau! Ein Koala schläft im Baum.',t:1,a:['Look! A koala is sleeping in the tree.','Look! A koala is sleeping in a tree.']},
+ {w:'think / you / love / Australia',de:'Ich glaube, du wirst Australien lieben.',t:4,a:['I think you will love Australia.','I think that you will love Australia.']},
+ {w:'postcard / send / you',de:'Ich schicke dir eine Postkarte. (Versprechen)',t:4,a:['I will send you a postcard.','I will send a postcard to you.']},
+ {w:'sun / shine / every day',de:'Hier scheint jeden Tag die Sonne.',t:0,a:['The sun shines here every day.','Here the sun shines every day.','The sun shines every day here.']},
+ {w:'rain / when / leave / hotel',de:'Es regnete gerade, als wir das Hotel verließen.',t:3,a:['It was raining when we left the hotel.']},
+ {w:'buy / souvenirs / market / yesterday',de:'Gestern haben wir auf dem Markt Souvenirs gekauft.',t:2,a:['We bought souvenirs at the market yesterday.','Yesterday we bought souvenirs at the market.','We bought souvenirs on the market yesterday.']},
+ {w:'plane / land / 6 o\'clock',de:'Das Flugzeug landete um 6 Uhr.',t:2,a:['The plane landed at 6 o\'clock.','The plane landed at six o\'clock.']},
+ {w:'clouds / look / rain',de:'Schau dir die Wolken an! Es wird gleich regnen.',t:5,a:['Look at the clouds! It is going to rain.']},
+ {w:'people / friendly / very',de:'Die Leute sind sehr freundlich.',t:0,a:['The people are very friendly.','People are very friendly.']},
+ {w:'miss / you / very much',de:'Ich vermisse dich sehr.',t:0,a:['I miss you very much.']},
+ {w:'very / tired / jet lag',de:'Ich war wegen des Jetlags sehr müde.',t:2,a:['I was very tired because of the jet lag.','I was very tired because of jet lag.','I was very tired because of my jet lag.']},
+ {w:'write / you / again / soon',de:'Ich schreibe dir bald wieder.',t:4,a:['I will write to you again soon.','I will write you again soon.','I will write again soon.']},
+ {w:'boat trip / reef / next week / going',de:'Nächste Woche machen wir eine Bootsfahrt zum Riff. (geplant)',t:5,a:['We are going to do a boat trip to the reef next week.','Next week we are going to do a boat trip to the reef.','We are going to take a boat trip to the reef next week.','Next week we are going to take a boat trip to the reef.','We are going to go on a boat trip to the reef next week.','Next week we are going to go on a boat trip to the reef.']},
+ {w:'kangaroo / jump / look',de:'Schau! Das Känguru springt gerade.',t:1,a:['Look! The kangaroo is jumping.','Look! A kangaroo is jumping.']},
+ {w:'Melbourne / fly / next week',de:'Nächste Woche fliegen wir nach Melbourne. (gebucht)',t:5,a:['We are going to fly to Melbourne next week.','Next week we are going to fly to Melbourne.','We are flying to Melbourne next week.']},
+ {w:'sunburn / get / yesterday',de:'Ich habe gestern einen Sonnenbrand bekommen.',t:2,a:['I got sunburnt yesterday.','I got sunburned yesterday.','I got a sunburn yesterday.','Yesterday I got a sunburn.','Yesterday I got sunburnt.']},
+ {w:'walk / beach / when / start / rain',de:'Wir gingen gerade am Strand spazieren, als es zu regnen begann.',t:3,a:['We were walking on the beach when it started to rain.','We were walking along the beach when it started to rain.','We were walking on the beach when it started raining.','We were walking along the beach when it started raining.']},
+ {w:'dinner / have / when / phone / ring',de:'Wir aßen gerade zu Abend, als das Telefon klingelte.',t:3,a:['We were having dinner when the phone rang.']},
+ {w:'mum / call / every Sunday',de:'Meine Mutter ruft mich jeden Sonntag an.',t:0,a:['My mum calls me every Sunday.','My mom calls me every Sunday.','My mother calls me every Sunday.','Every Sunday my mum calls me.']},
+ // Schule, Familie, Freizeit
+ {w:'football / play / every Saturday',de:'Ich spiele jeden Samstag Fußball.',t:0,a:['I play football every Saturday.','Every Saturday I play football.']},
+ {w:'homework / do / now',de:'Ich mache gerade meine Hausaufgaben.',t:1,a:['I am doing my homework now.','Now I am doing my homework.']},
+ {w:'sister / not / like / fish',de:'Meine Schwester mag keinen Fisch.',t:0,a:['My sister doesn\'t like fish.']},
+ {w:'school / start / 8 o\'clock',de:'Die Schule beginnt um 8 Uhr.',t:0,a:['School starts at 8 o\'clock.','The school starts at 8 o\'clock.','School begins at 8 o\'clock.','School starts at eight o\'clock.']},
+ {w:'brother / computer games / always / play',de:'Mein Bruder spielt immer Computerspiele.',t:0,a:['My brother always plays computer games.']},
+ {w:'teacher / speak / English / in class',de:'Unser Lehrer spricht im Unterricht Englisch.',t:0,a:['Our teacher speaks English in class.','The teacher speaks English in class.']},
+ {w:'dog / bark / listen',de:'Hör mal! Der Hund bellt.',t:1,a:['Listen! The dog is barking.']},
+ {w:'children / play / garden / right now',de:'Die Kinder spielen gerade im Garten.',t:1,a:['The children are playing in the garden right now.','Right now the children are playing in the garden.']},
+ {w:'parents / watch / TV / at the moment',de:'Meine Eltern sehen gerade fern.',t:1,a:['My parents are watching TV at the moment.','At the moment my parents are watching TV.']},
+ {w:'snow / outside',de:'Draußen schneit es gerade.',t:1,a:['It is snowing outside.','Outside it is snowing.']},
+ {w:'grandma / visit / last weekend',de:'Wir haben letztes Wochenende Oma besucht.',t:2,a:['We visited grandma last weekend.','We visited our grandma last weekend.','Last weekend we visited grandma.','Last weekend we visited our grandma.']},
+ {w:'film / watch / last night',de:'Wir haben gestern Abend einen Film geschaut.',t:2,a:['We watched a film last night.','We watched a movie last night.','Last night we watched a film.','Last night we watched a movie.']},
+ {w:'bike / new / buy / two days ago',de:'Ich habe mir vor zwei Tagen ein neues Fahrrad gekauft.',t:2,a:['I bought a new bike two days ago.','Two days ago I bought a new bike.']},
+ {w:'he / test / not / pass / yesterday',de:'Er hat den Test gestern nicht bestanden.',t:2,a:['He didn\'t pass the test yesterday.','Yesterday he didn\'t pass the test.']},
+ {w:'party / great',de:'Die Party war toll.',t:2,a:['The party was great.']},
+ {w:'where / go / holiday / last summer',de:'Wohin bist du letzten Sommer in den Urlaub gefahren?',t:2,a:['Where did you go on holiday last summer?','Where did you go on holidays last summer?','Where did you go for your holidays last summer?','Where did you go on vacation last summer?']},
+ {w:'keys / lose / yesterday',de:'Ich habe gestern meine Schlüssel verloren.',t:2,a:['I lost my keys yesterday.','Yesterday I lost my keys.']},
+ {w:'Columbus / America / 1492 / reach',de:'Kolumbus erreichte 1492 Amerika.',t:2,a:['Columbus reached America in 1492.','In 1492 Columbus reached America.']},
+ {w:'when / you / arrive',de:'Wann bist du angekommen?',t:2,a:['When did you arrive?']},
+ {w:'eat / pizza / Friday',de:'Wir haben am Freitag Pizza gegessen.',t:2,a:['We ate pizza on Friday.','On Friday we ate pizza.']},
+ {w:'letter / write / grandma / last week',de:'Ich habe letzte Woche Oma einen Brief geschrieben.',t:2,a:['I wrote a letter to grandma last week.','I wrote grandma a letter last week.','Last week I wrote a letter to grandma.','Last week I wrote grandma a letter.','I wrote a letter to my grandma last week.']},
+ {w:'see / fox / forest',de:'Ich habe im Wald einen Fuchs gesehen.',t:2,a:['I saw a fox in the forest.','I saw a fox in the woods.']},
+ {w:'take / photos / lots of',de:'Wir haben viele Fotos gemacht.',t:2,a:['We took lots of photos.','We took a lot of photos.']},
+ {w:'read / when / she / come in',de:'Ich las gerade, als sie hereinkam.',t:3,a:['I was reading when she came in.']},
+ {w:'walk / home / when / meet / Tom',de:'Ich ging gerade nach Hause, als ich Tom traf.',t:3,a:['I was walking home when I met Tom.']},
+ {w:'while / mum / cook / dad / lay / table',de:'Während Mama kochte, deckte Papa den Tisch.',t:3,a:['While mum was cooking, dad was laying the table.','While mom was cooking, dad was laying the table.','Dad was laying the table while mum was cooking.']},
+ {w:'sleep / 11 o\'clock / yesterday',de:'Gestern um 11 Uhr habe ich gerade geschlafen.',t:3,a:['I was sleeping at 11 o\'clock yesterday.','At 11 o\'clock yesterday I was sleeping.','Yesterday at 11 o\'clock I was sleeping.']},
+ {w:'what / do / 8 pm / last night',de:'Was hast du gestern Abend um 20 Uhr gerade gemacht?',t:3,a:['What were you doing at 8 pm last night?','What were you doing at 8 o\'clock last night?']},
+ {w:'not / listen / when / teacher / explain',de:'Sie hörten nicht zu, als der Lehrer es erklärte.',t:3,a:['They weren\'t listening when the teacher explained it.','They weren\'t listening when the teacher explained.','They weren\'t listening when the teacher was explaining it.']},
+ {w:'sun / shine / when / wake up',de:'Die Sonne schien, als ich aufwachte.',t:3,a:['The sun was shining when I woke up.']},
+ {w:'drive / when / she / accident / see',de:'Sie fuhr gerade, als sie den Unfall sah.',t:3,a:['She was driving when she saw the accident.']},
+ {w:'cards / play / when / lights / go out',de:'Wir spielten gerade Karten, als das Licht ausging.',t:3,a:['We were playing cards when the lights went out.','We were playing cards when the light went out.']},
+ {w:'you / sleep / when / I / call',de:'Hast du geschlafen, als ich anrief?',t:3,a:['Were you sleeping when I called?','Were you sleeping when I called you?']},
+ {w:'snow / all night',de:'Es schneite die ganze Nacht.',t:3,a:['It was snowing all night.','It snowed all night.']},
+ {w:'help / you / carry / bag',de:'Ich helfe dir, die Tasche zu tragen. (spontanes Angebot)',t:4,a:['I will help you carry the bag.','I will help you to carry the bag.','I will help you carry your bag.','I will help you to carry your bag.']},
+ {w:'maybe / rain / tomorrow',de:'Vielleicht regnet es morgen.',t:4,a:['Maybe it will rain tomorrow.']},
+ {w:'next year / be / 15',de:'Nächstes Jahr werde ich 15.',t:4,a:['I will be 15 next year.','Next year I will be 15.']},
+ {w:'promise / not / late',de:'Ich verspreche, ich komme nicht zu spät.',t:4,a:['I promise I won\'t be late.','I promise that I won\'t be late.']},
+ {w:'sure / pass / test',de:'Ich bin sicher, du bestehst den Test.',t:4,a:['I\'m sure you will pass the test.','I\'m sure that you will pass the test.']},
+ {w:'future / robots / work / for us',de:'In Zukunft werden Roboter für uns arbeiten.',t:4,a:['In the future robots will work for us.','Robots will work for us in the future.']},
+ {w:'cold / window / close',de:'Es ist kalt. Ich mache das Fenster zu. (spontan)',t:4,a:['It\'s cold. I will close the window.']},
+ {w:'think / Germany / win / match',de:'Ich glaube, Deutschland gewinnt das Spiel.',t:4,a:['I think Germany will win the match.','I think Germany will win the game.']},
+ {w:'phone / ring / answer',de:'Das Telefon klingelt. Ich geh ran!',t:4,a:['The phone is ringing. I will answer it.'],h:'Erst Present Progressive (gerade), dann spontane Entscheidung mit will.'},
+ {w:'order / pizza',de:'Ich bestelle eine Pizza. (spontan)',t:4,a:['I will order a pizza.','I will order pizza.']},
+ {w:'promise / tell / anyone / not',de:'Ich verspreche, ich sage es niemandem.',t:4,a:['I promise I won\'t tell anyone.','I promise that I won\'t tell anyone.','I promise I will not tell anybody.']},
+ {w:'people / live / Mars / one day',de:'Eines Tages werden Menschen auf dem Mars leben.',t:4,a:['One day people will live on Mars.','People will live on Mars one day.']},
+ {w:'visit / aunt / next weekend',de:'Ich werde nächstes Wochenende meine Tante besuchen. (geplant)',t:5,a:['I am going to visit my aunt next weekend.','Next weekend I am going to visit my aunt.']},
+ {w:'parents / new car / buy / next month',de:'Meine Eltern werden nächsten Monat ein neues Auto kaufen. (geplant)',t:5,a:['My parents are going to buy a new car next month.','Next month my parents are going to buy a new car.']},
+ {w:'careful / fall',de:'Pass auf! Du fällst gleich!',t:5,a:['Be careful! You are going to fall!']},
+ {w:'she / study / medicine / after school',de:'Sie wird nach der Schule Medizin studieren. (Plan)',t:5,a:['She is going to study medicine after school.','After school she is going to study medicine.']},
+ {w:'party / have / Saturday',de:'Wir machen am Samstag eine Party. (geplant)',t:5,a:['We are going to have a party on Saturday.','On Saturday we are going to have a party.']},
+ {w:'not / watch / film / too scary',de:'Ich werde den Film nicht ansehen. Er ist zu gruselig.',t:5,a:['I\'m not going to watch the film. It\'s too scary.','I\'m not going to watch the movie. It\'s too scary.','I\'m not going to watch the film because it\'s too scary.']},
+ {w:'he / learn / Spanish / this summer',de:'Er wird diesen Sommer Spanisch lernen. (Plan)',t:5,a:['He is going to learn Spanish this summer.','This summer he is going to learn Spanish.']},
+ {w:'what / do / tonight / going',de:'Was hast du heute Abend vor?',t:5,a:['What are you going to do tonight?']},
+ {w:'vase / fall / watch out',de:'Pass auf! Die Vase fällt gleich runter!',t:5,a:['Watch out! The vase is going to fall!','Watch out! The vase is going to fall down!']},
+ {w:'paint / room / bought',de:'Sie hat Farbe gekauft. Sie wird ihr Zimmer streichen.',t:5,a:['She bought paint. She is going to paint her room.','She bought some paint. She is going to paint her room.']},
+ {w:'sky / black / storm',de:'Der Himmel ist schwarz. Es gibt gleich ein Gewitter.',t:5,a:['The sky is black. There is going to be a storm.']},
+ {w:'sister / get married / June',de:'Meine Schwester wird im Juni heiraten. (geplant)',t:5,a:['My sister is going to get married in June.','In June my sister is going to get married.']},
+ {w:'they / travel / Canada / next summer',de:'Sie werden nächsten Sommer nach Kanada reisen. (geplant)',t:5,a:['They are going to travel to Canada next summer.','Next summer they are going to travel to Canada.']},
+ {w:'cook / spaghetti / tonight',de:'Heute Abend werde ich Spaghetti kochen. (geplant)',t:5,a:['I am going to cook spaghetti tonight.','Tonight I am going to cook spaghetti.']},
+ {w:'water / boil / 100 degrees',de:'Wasser kocht bei 100 Grad.',t:0,a:['Water boils at 100 degrees.','Water boils at 100 degrees Celsius.']},
+ {w:'bus / leave / 7:15 / every morning',de:'Der Bus fährt jeden Morgen um 7:15 Uhr ab.',t:0,a:['The bus leaves at 7:15 every morning.','Every morning the bus leaves at 7:15.']},
+ {w:'cat / usually / sleep / sofa',de:'Unsere Katze schläft normalerweise auf dem Sofa.',t:0,a:['Our cat usually sleeps on the sofa.','The cat usually sleeps on the sofa.']},
+ {w:'you / like / pizza',de:'Magst du Pizza?',t:0,a:['Do you like pizza?']},
+ {w:'he / live / where',de:'Wo wohnt er?',t:0,a:['Where does he live?']},
+ {w:'dad / never / drink / coffee',de:'Mein Vater trinkt nie Kaffee.',t:0,a:['My dad never drinks coffee.','My father never drinks coffee.']},
+ {w:'why / you / cry',de:'Warum weinst du?',t:1,a:['Why are you crying?']},
+ {w:'wait / bus / we',de:'Wir warten gerade auf den Bus.',t:1,a:['We are waiting for the bus.']},
+ {w:'baby / sleep / quiet',de:'Sei leise! Das Baby schläft.',t:1,a:['Be quiet! The baby is sleeping.']},
+ {w:'brother / study / Vienna / this year',de:'Mein Bruder studiert dieses Jahr in Wien.',t:1,a:['My brother is studying in Vienna this year.','This year my brother is studying in Vienna.']},
+ {w:'not / work / today / on holiday',de:'Ich arbeite heute nicht. Ich habe Urlaub.',t:1,a:['I\'m not working today. I\'m on holiday.','I\'m not working today because I\'m on holiday.']},
+];
+SENT.forEach(s=>{ s.type='sent'; s.tense=s.t; });
+/* ---------- Lange Sätze ---------- */
+const SENT_LONG = [
+ {w:'grandparents / live / small village / every summer / visit',de:'Meine Großeltern leben in einem kleinen Dorf, und wir besuchen sie jeden Sommer.',t:0,a:['My grandparents live in a small village and we visit them every summer.','Every summer we visit my grandparents, who live in a small village.']},
+ {w:'brother / usually / get up / 6 o\'clock / go / school / bus',de:'Mein Bruder steht normalerweise um 6 Uhr auf und fährt mit dem Bus zur Schule.',t:0,a:['My brother usually gets up at 6 o\'clock and goes to school by bus.','My brother usually gets up at 6 o\'clock and takes the bus to school.']},
+ {w:'sister / not / like / vegetables / always / eat / pizza',de:'Meine Schwester mag kein Gemüse, aber sie isst immer Pizza.',t:0,a:['My sister doesn\'t like vegetables, but she always eats pizza.','My sister doesn\'t like vegetables but always eats pizza.']},
+ {w:'shops / Australia / open / 9 o\'clock / close / 5 o\'clock',de:'Die Geschäfte in Australien öffnen um 9 Uhr und schließen um 5 Uhr.',t:0,a:['The shops in Australia open at 9 o\'clock and close at 5 o\'clock.','In Australia the shops open at 9 o\'clock and close at 5 o\'clock.']},
+ {w:'often / go / swimming / weekend / when / weather / nice',de:'Wir gehen am Wochenende oft schwimmen, wenn das Wetter schön ist.',t:0,a:['We often go swimming at the weekend when the weather is nice.','We often go swimming on the weekend when the weather is nice.','When the weather is nice, we often go swimming at the weekend.','When the weather is nice, we often go swimming on the weekend.']},
+ {w:'father / work / hospital / help / sick people / every day',de:'Mein Vater arbeitet in einem Krankenhaus und hilft jeden Tag kranken Menschen.',t:0,a:['My father works in a hospital and helps sick people every day.','My dad works in a hospital and helps sick people every day.','My father works at a hospital and helps sick people every day.']},
+ {w:'Tom / never / do / homework / evening / because / always / play / computer games',de:'Tom macht abends nie seine Hausaufgaben, weil er immer Computerspiele spielt.',t:0,a:['Tom never does his homework in the evening because he always plays computer games.']},
+ {w:'cats / sleep / 16 hours / day / dogs / need / more exercise',de:'Katzen schlafen 16 Stunden am Tag, aber Hunde brauchen mehr Bewegung.',t:0,a:['Cats sleep 16 hours a day, but dogs need more exercise.','Cats sleep for 16 hours a day, but dogs need more exercise.']},
+ {w:'kangaroos / live / Australia / can / jump / very far',de:'Kängurus leben in Australien und können sehr weit springen.',t:0,a:['Kangaroos live in Australia and can jump very far.','Kangaroos live in Australia and they can jump very far.']},
+ {w:'how often / visit / grandmother / live / Munich',de:'Wie oft besuchst du deine Großmutter, die in München lebt?',t:0,a:['How often do you visit your grandmother who lives in Munich?']},
+ {w:'school / start / 8 o\'clock / most / students / arrive / by bus',de:'Die Schule beginnt um 8 Uhr und die meisten Schüler kommen mit dem Bus.',t:0,a:['School starts at 8 o\'clock and most students arrive by bus.','The school starts at 8 o\'clock and most students arrive by bus.','School starts at 8 o\'clock and most students come by bus.']},
+ {w:'at the moment / mum / cook / dinner / dad / lay / table',de:'Im Moment kocht Mama das Abendessen und Papa deckt den Tisch.',t:1,a:['At the moment mum is cooking dinner and dad is laying the table.','At the moment mom is cooking dinner and dad is laying the table.','Mum is cooking dinner at the moment and dad is laying the table.']},
+ {w:'look / children / play / football / park / although / rain',de:'Schau! Die Kinder spielen im Park Fußball, obwohl es regnet.',t:1,a:['Look! The children are playing football in the park although it is raining.','Look! The children are playing football in the park although it\'s raining.']},
+ {w:'sit / beach / write / postcard / right now',de:'Ich sitze gerade am Strand und schreibe dir eine Postkarte.',t:1,a:['I am sitting on the beach and writing a postcard to you right now.','Right now I am sitting on the beach and writing you a postcard.','I am sitting on the beach right now and writing you a postcard.','Right now I am sitting on the beach and writing a postcard to you.','I am sitting on the beach and writing you a postcard right now.']},
+ {w:'why / wear / coat / sun / shine',de:'Warum trägst du einen Mantel? Die Sonne scheint doch!',t:1,a:['Why are you wearing a coat? The sun is shining!']},
+ {w:'this week / cousin / stay / with us / because / parents / travel / China',de:'Diese Woche wohnt mein Cousin bei uns, weil seine Eltern durch China reisen.',t:1,a:['This week my cousin is staying with us because his parents are travelling in China.','This week my cousin is staying with us because his parents are traveling in China.','This week my cousin is staying with us because his parents are travelling through China.','My cousin is staying with us this week because his parents are travelling in China.']},
+ {w:'listen / birds / sing / sun / come out',de:'Hör mal! Die Vögel singen und die Sonne kommt heraus.',t:1,a:['Listen! The birds are singing and the sun is coming out.']},
+ {w:'not / watch / TV / now / play / board game',de:'Wir sehen gerade nicht fern, wir spielen ein Brettspiel.',t:1,a:['We aren\'t watching TV now, we are playing a board game.','We are not watching TV now because we are playing a board game.']},
+ {w:'tourists / take / photos / Opera House / at the moment',de:'Im Moment machen viele Touristen Fotos vom Opernhaus.',t:1,a:['At the moment a lot of tourists are taking photos of the Opera House.','Many tourists are taking photos of the Opera House at the moment.','At the moment many tourists are taking photos of the Opera House.']},
+ {w:'parents / build / new house / so / live / grandma / at the moment',de:'Meine Eltern bauen gerade ein neues Haus, deshalb wohnen wir im Moment bei Oma.',t:1,a:['My parents are building a new house, so we are living with grandma at the moment.','My parents are building a new house, so at the moment we are living with grandma.','My parents are building a new house, so we are living with our grandma at the moment.']},
+ {w:'last summer / fly / Australia / stay / three weeks',de:'Letzten Sommer flogen wir nach Australien und blieben drei Wochen dort.',t:2,a:['Last summer we flew to Australia and stayed there for three weeks.','Last summer we flew to Australia and stayed for three weeks.','We flew to Australia last summer and stayed there for three weeks.']},
+ {w:'flight / very long / not / sleep / at all',de:'Der Flug war sehr lang und ich habe überhaupt nicht geschlafen.',t:2,a:['The flight was very long and I didn\'t sleep at all.']},
+ {w:'yesterday / see / kangaroos / first time / take / lots of photos',de:'Gestern haben wir zum ersten Mal Kängurus gesehen und viele Fotos gemacht.',t:2,a:['Yesterday we saw kangaroos for the first time and took lots of photos.','We saw kangaroos for the first time yesterday and took lots of photos.']},
+ {w:'when / child / live / small town / near / sea',de:'Als ich ein Kind war, lebte ich in einer kleinen Stadt am Meer.',t:2,a:['When I was a child, I lived in a small town near the sea.','I lived in a small town near the sea when I was a child.']},
+ {w:'last weekend / friends / go / cinema / eat / popcorn',de:'Letztes Wochenende gingen meine Freunde und ich ins Kino und aßen Popcorn.',t:2,a:['Last weekend my friends and I went to the cinema and ate popcorn.','My friends and I went to the cinema last weekend and ate popcorn.']},
+ {w:'lose / phone / bus / two days ago',de:'Sie hat vor zwei Tagen ihr Handy im Bus verloren.',t:2,a:['She lost her phone on the bus two days ago.','Two days ago she lost her phone on the bus.','She lost her phone in the bus two days ago.']},
+ {w:'not / go / beach / yesterday / because / weather / bad',de:'Wir sind gestern nicht an den Strand gegangen, weil das Wetter schlecht war.',t:2,a:['We didn\'t go to the beach yesterday because the weather was bad.','Yesterday we didn\'t go to the beach because the weather was bad.']},
+ {w:'enjoy / party / Saturday / who / meet',de:'Hat dir die Party am Samstag gefallen? Wen hast du getroffen?',t:2,a:['Did you enjoy the party on Saturday? Who did you meet?','Did you enjoy the party on Saturday? Who did you meet there?']},
+ {w:'food / delicious / but / restaurant / very expensive',de:'Das Essen war lecker, aber das Restaurant war sehr teuer.',t:2,a:['The food was delicious, but the restaurant was very expensive.']},
+ {w:'2020 / parents / buy / old house / repair / themselves',de:'2020 kauften meine Eltern ein altes Haus und reparierten es selbst.',t:2,a:['In 2020 my parents bought an old house and repaired it themselves.','My parents bought an old house in 2020 and repaired it themselves.']},
+ {w:'teacher / give / lot of homework / so / stay / at home',de:'Der Lehrer gab uns viele Hausaufgaben, also blieb ich zu Hause.',t:2,a:['The teacher gave us a lot of homework, so I stayed at home.','The teacher gave us lots of homework, so I stayed at home.']},
+ {w:'Columbus / sail / across / Atlantic / reach / America / 1492',de:'Kolumbus segelte über den Atlantik und erreichte 1492 Amerika.',t:2,a:['Columbus sailed across the Atlantic and reached America in 1492.','In 1492 Columbus sailed across the Atlantic and reached America.']},
+ {w:'while / swim / sea / friend / take / photos',de:'Während wir im Meer schwammen, machte mein Freund Fotos von uns.',t:3,a:['While we were swimming in the sea, my friend was taking photos of us.','While we were swimming in the sea, my friend took photos of us.','My friend was taking photos of us while we were swimming in the sea.']},
+ {w:'walk / home / school / when / start / rain / heavily',de:'Ich ging gerade von der Schule nach Hause, als es stark zu regnen begann.',t:3,a:['I was walking home from school when it started to rain heavily.','I was walking home from school when it started raining heavily.','I was walking home from school when it began to rain heavily.']},
+ {w:'8 o\'clock / yesterday / have / dinner / so / not / hear / phone',de:'Gestern um 8 Uhr aßen wir gerade zu Abend, deshalb hörten wir das Telefon nicht.',t:3,a:['At 8 o\'clock yesterday we were having dinner, so we didn\'t hear the phone.','Yesterday at 8 o\'clock we were having dinner, so we didn\'t hear the phone.']},
+ {w:'sun / shine / birds / sing / when / arrive / campsite',de:'Die Sonne schien und die Vögel sangen, als wir am Campingplatz ankamen.',t:3,a:['The sun was shining and the birds were singing when we arrived at the campsite.']},
+ {w:'what / do / when / teacher / come into / classroom',de:'Was hast du gerade gemacht, als der Lehrer ins Klassenzimmer kam?',t:3,a:['What were you doing when the teacher came into the classroom?']},
+ {w:'dad / repair / car / garage / while / mum / work / garden',de:'Papa reparierte das Auto in der Garage, während Mama im Garten arbeitete.',t:3,a:['Dad was repairing the car in the garage while mum was working in the garden.','Dad was repairing the car in the garage while mom was working in the garden.','While mum was working in the garden, dad was repairing the car in the garage.']},
+ {w:'drive / along / coast / when / see / dolphins / water',de:'Wir fuhren gerade die Küste entlang, als wir Delfine im Wasser sahen.',t:3,a:['We were driving along the coast when we saw dolphins in the water.','We were driving along the coast when we saw some dolphins in the water.']},
+ {w:'not / listen / teacher / because / talk / football',de:'Sie hörten dem Lehrer nicht zu, weil sie über Fußball redeten.',t:3,a:['They weren\'t listening to the teacher because they were talking about football.']},
+ {w:'snow / all night / so / next morning / streets / white',de:'Es schneite die ganze Nacht, deshalb waren die Straßen am nächsten Morgen weiß.',t:3,a:['It was snowing all night, so the next morning the streets were white.','It was snowing all night, so the streets were white the next morning.']},
+ {w:'while / do / homework / little brother / play / loud music',de:'Während ich meine Hausaufgaben machte, spielte mein kleiner Bruder laute Musik.',t:3,a:['While I was doing my homework, my little brother was playing loud music.','My little brother was playing loud music while I was doing my homework.']},
+ {w:'think / sunny / tomorrow / so / go / beach',de:'Ich glaube, morgen wird es sonnig, also gehen wir an den Strand.',t:4,a:['I think it will be sunny tomorrow, so we will go to the beach.']},
+ {w:'don\'t worry / help / homework / after dinner',de:'Keine Sorge, ich helfe dir nach dem Abendessen bei deinen Hausaufgaben.',t:4,a:['Don\'t worry, I will help you with your homework after dinner.']},
+ {w:'in 50 years / people / drive / electric cars / live / bigger cities',de:'In 50 Jahren werden die Menschen Elektroautos fahren und in größeren Städten leben.',t:4,a:['In 50 years people will drive electric cars and live in bigger cities.','In 50 years people will drive electric cars and will live in bigger cities.']},
+ {w:'promise / call / as soon as / arrive / Sydney',de:'Ich verspreche, dass ich dich anrufe, sobald ich in Sydney ankomme.',t:4,a:['I promise I will call you as soon as I arrive in Sydney.','I promise that I will call you as soon as I arrive in Sydney.']},
+ {w:'maybe / visit / next year / if / have / enough money',de:'Vielleicht besuchen wir dich nächstes Jahr, wenn wir genug Geld haben.',t:4,a:['Maybe we will visit you next year if we have enough money.']},
+ {w:'sure / pass / test / because / learn / a lot',de:'Ich bin sicher, dass du den Test bestehst, weil du viel gelernt hast.',t:4,a:['I\'m sure you will pass the test because you learned a lot.','I\'m sure you will pass the test because you studied a lot.','I\'m sure you will pass the test because you have learned a lot.']},
+ {w:'cold / close / window / for you',de:'Es ist kalt hier drin. Ich mache das Fenster für dich zu.',t:4,a:['It\'s cold in here. I will close the window for you.','It\'s cold here. I will close the window for you.']},
+ {w:'probably / not / win / match / because / best player / ill',de:'Wahrscheinlich gewinnen sie das Spiel nicht, weil ihr bester Spieler krank ist.',t:4,a:['They probably won\'t win the match because their best player is ill.','Probably they won\'t win the match because their best player is ill.','They probably won\'t win the match because their best player is sick.']},
+ {w:'think / love / animals / beaches / Australia',de:'Ich glaube, dir werden die Tiere und Strände in Australien gefallen.',t:4,a:['I think you will love the animals and beaches in Australia.','I think you will love the animals and the beaches in Australia.']},
+ {w:'one day / robots / do / housework / have / more free time',de:'Eines Tages werden Roboter unsere Hausarbeit machen und wir werden mehr Freizeit haben.',t:4,a:['One day robots will do our housework and we will have more free time.']},
+ {w:'not / tell / anyone / secret / promise',de:'Ich werde niemandem dein Geheimnis verraten, das verspreche ich.',t:4,a:['I won\'t tell anyone your secret, I promise.','I promise I won\'t tell anyone your secret.']},
+ {w:'next summer / travel / Australia / visit / Great Barrier Reef',de:'Nächsten Sommer werden wir nach Australien reisen und das Great Barrier Reef besuchen. (geplant)',t:5,a:['Next summer we are going to travel to Australia and visit the Great Barrier Reef.','We are going to travel to Australia next summer and visit the Great Barrier Reef.']},
+ {w:'look / dark clouds / rain / soon / let\'s / go home',de:'Schau dir die dunklen Wolken an! Es wird bald regnen, lass uns nach Hause gehen.',t:5,a:['Look at the dark clouds! It is going to rain soon, let\'s go home.','Look at those dark clouds! It is going to rain soon. Let\'s go home.']},
+ {w:'sister / study / medicine / because / want / help / people',de:'Meine Schwester wird Medizin studieren, weil sie Menschen helfen will. (Plan)',t:5,a:['My sister is going to study medicine because she wants to help people.']},
+ {w:'have / big party / Saturday / invite / all / friends',de:'Wir machen am Samstag eine große Party und laden alle unsere Freunde ein. (geplant)',t:5,a:['We are going to have a big party on Saturday and invite all our friends.','On Saturday we are going to have a big party and invite all our friends.']},
+ {w:'not / watch / horror film / tonight / because / scared',de:'Ich werde mir heute Abend keinen Horrorfilm ansehen, weil ich Angst habe.',t:5,a:['I\'m not going to watch a horror film tonight because I\'m scared.','Tonight I\'m not going to watch a horror film because I\'m scared.']},
+ {w:'be careful / fall / ladder / if / not / hold on',de:'Pass auf! Du fällst von der Leiter, wenn du dich nicht festhältst.',t:5,a:['Be careful! You are going to fall off the ladder if you don\'t hold on.']},
+ {w:'after / exams / brother / buy / new bike / money / save',de:'Nach den Prüfungen wird mein Bruder sich von seinem gesparten Geld ein neues Fahrrad kaufen.',t:5,a:['After the exams my brother is going to buy a new bike with the money he saved.','After the exams my brother is going to buy a new bike with the money he has saved.']},
+ {w:'what / do / summer holidays / have / plans',de:'Was hast du in den Sommerferien vor? Hast du schon Pläne?',t:5,a:['What are you going to do during the summer holidays? Do you have any plans?','What are you going to do in the summer holidays? Do you have any plans?','What are you going to do during the summer holidays? Have you got any plans?']},
+ {w:'Mr Smith / retire / next year / move / Spain / wife',de:'Herr Smith wird nächstes Jahr in Rente gehen und mit seiner Frau nach Spanien ziehen. (geplant)',t:5,a:['Mr Smith is going to retire next year and move to Spain with his wife.','Next year Mr Smith is going to retire and move to Spain with his wife.']},
+ {w:'buy / paint / paint / room / blue / weekend',de:'Sie hat Farbe gekauft. Am Wochenende wird sie ihr Zimmer blau streichen.',t:5,a:['She bought paint. She is going to paint her room blue at the weekend.','She bought paint. She is going to paint her room blue on the weekend.']},
+ {w:'sell / old car / buy / bigger one / next month',de:'Sie werden nächsten Monat ihr altes Auto verkaufen und ein größeres kaufen. (geplant)',t:5,a:['They are going to sell their old car and buy a bigger one next month.','Next month they are going to sell their old car and buy a bigger one.']},
+];
+SENT_LONG.forEach(s=>{ s.type='sent'; s.tense=s.t; s.long=true; });
+const SENT_SHORT = SENT.slice();
+SENT.push(...SENT_LONG);
+let SCFG = {len:'lang'};
+const sentPool = len => len==='kurz' ? SENT_SHORT : len==='lang' ? SENT_LONG : SENT;
+const prepSent = q => ({...q, hideDe: Math.random() < 0.35});
+
+/* ---------- Prüfung freier Sätze ---------- */
+const IRR = {be:['am','is','are','was','were','been','being'],go:['goes','went','gone','going'],see:['sees','saw','seen','seeing'],have:['has','had','having'],do:['does','did','done','doing'],
+ fly:['flies','flew','flown','flying'],eat:['eats','ate','eaten','eating'],take:['takes','took','taken','taking'],buy:['buys','bought','buying'],lose:['loses','lost','losing'],give:['gives','gave','given','giving'],
+ come:['comes','came','coming'],sit:['sits','sat','sitting'],swim:['swims','swam','swimming'],drive:['drives','drove','driven','driving'],get:['gets','got','getting'],make:['makes','made','making'],
+ write:['writes','wrote','written','writing'],meet:['meets','met','meeting'],sing:['sings','sang','sung','singing'],wear:['wears','wore','worn','wearing'],sleep:['sleeps','slept','sleeping'],hear:['hears','heard','hearing'],
+ tell:['tells','told','telling'],sell:['sells','sold','selling'],build:['builds','built','building'],leave:['leaves','left','leaving'],wake:['wakes','woke','woken','waking'],begin:['begins','began','begun','beginning'],
+ ring:['rings','rang','rung','ringing'],think:['thinks','thought','thinking'],know:['knows','knew','known'],say:['says','said'],run:['runs','ran','running'],lie:['lies','lay','lying'],learn:['learns','learned','learnt','learning','study','studied','studies'],
+ child:['children'],mum:['mom','mother'],dad:['father'],friend:['friends'],cousin:['cousins'],photo:['photos','pictures'],photos:['photo','pictures'],fall:['falls','fell','fallen','falling'],save:['saved','saving'],
+ grandma:['grandmother','granny'],start:['starts','started','starting','begin','begins','began'],forest:['woods','wood'],lots:['lot'],match:['game'],anyone:['anybody'],
+ arrive:['arrives','arrived','come','comes','came'],'6':['six'],'8':['eight'],'9':['nine'],'5':['five'],'15':['fifteen'],study:['studies','studied','learn','learned','learnt'],grandmother:['grandma'],film:['movie'],movie:['film'],ill:['sick'],holiday:['holidays','vacation'],holidays:['holiday','vacation']};
+const PASTSET = new Set(['went','saw','ate','bought','had','came','took','made','wrote','got','lost','met','rang','left','woke','began','flew','gave','sat','swam','drove','sang','wore','slept','heard','told','sold','built','thought','knew','said','ran','did','was','were','found','felt','kept','spent','taught','caught','brought','stood','understood','fell','broke','chose','forgot','became','paid','sent','learnt']);
+const NOT_PAST = new Set(['need','needed?','bed','red','feed','seed','speed','hundred','tired','interested','excited','bored','scared','married','worried','surprised','shed','sled','wed','weed','indeed','proud']);
+function wordMatch(c, w){
+  if(c===w) return true;
+  if(IRR[c] && IRR[c].includes(w)) return true;
+  for(const b in IRR){ if(IRR[b].includes(c) && (w===b || IRR[b].includes(w))) return true; }
+  if(c.length<3 || /^\d/.test(c)) return false;
+  let st = c.endsWith('ie') ? c.slice(0,-2) : c.replace(/[ey]$/,'');
+  if(c.length>4 && c.endsWith('s')) st = c.slice(0,-1);
+  if(st.length<2) return false;
+  return w.startsWith(st) && w.length <= c.length+5;
+}
+function tenseFlags(s){
+  const w=s.split(' ');
+  return {
+    will: /\bwill\b/.test(s),
+    goingTo: /\b(am|is|are)( not)? ([a-z]+ )?going to [a-z]/.test(s),
+    pastProg: /\b(was|were)( not)? ([a-z]+ )?[a-z]{2,}ing\b/.test(s),
+    prog: /\b(am|is|are)( not)? ([a-z]+ )?(?!going to )[a-z]{2,}ing\b/.test(s),
+    past: /\b(did|was|were)\b/.test(s) || w.some(x=>PASTSET.has(x) || (x.length>3 && x.endsWith('ed') && !NOT_PAST.has(x)))
+  };
+}
+function tenseOk(t, f){
+  return [ !f.will && !f.goingTo && !f.prog && !f.pastProg && !f.past, f.prog, f.past && !f.will && !f.goingTo, f.pastProg, f.will, f.goingTo ][t];
+}
+const ERR = [
+  [s=>{ const w=s.split(' '), isP=x=>x&&(PASTSET.has(x)||(x.length>3&&x.endsWith('ed')&&!NOT_PAST.has(x)));
+         for(let i=0;i<w.length;i++){ if(w[i]!=='did') continue; let j=i+1; if(w[j]==='not') j++;
+           if(isP(w[j])) return true; if(/^(i|you|he|she|it|we|they)$/.test(w[j]||'') && isP(w[j+1])) return true; } return false; }, 'Nach did/didn\'t steht die Grundform.'],
+  [/\b(he|she|it) do not\b/, 'he/she/it → doesn\'t'],
+  [/\b(i|you|we|they) does\b/, 'I/you/we/they → do/don\'t'],
+  [/\bi (is|are)\b/, 'I → am / was'],
+  [/\b(you|we|they) (is|was|am)\b/, 'you/we/they → are / were'],
+  [/\b(he|she) (are|were|am)\b/, 'he/she → is / was'],
+  [/\bwill( not)? (is|are|am|was|were|went|goes|has|does|[a-z]+ed)\b/, 'Nach will steht die Grundform.'],
+  [/\bgoing to (is|are|was|went|goes|[a-z]{3,}ing|[a-z]+ed)\b/, 'Nach going to steht die Grundform.'],
+  [/\b(am|is|are|was|were)( not)? (go|play|do|eat|swim|sleep|watch|read|write|make|take|have|cook|walk|sit|drive|rain|snow|shine|sing|work|wear|stay|travel|build|talk|listen)\b/, 'Verlaufsform: am/is/are/was/were + Verb mit -ing'],
+  [/(?<!\b(does|did|can|will|would|could|should|must|not|to|let|make|helps?|i|you|we|they) )\b(he|she|it)( always| never| often| usually| sometimes)? (play|go|like|live|work|eat|do|have|want|need|watch|visit|get|take|come|speak|sleep|rain|snow|love|read|write|cook)\b/, 'he/she/it – das -s muss mit!'],
+];
+function cueTokens(q){ return norm(q.w.replace(/\//g,' ')).split(' ').filter(Boolean); }
+function evalSent(q, v){
+  const s = norm(v||'');
+  if(!s) return {ok:false, why:'Keine Antwort'};
+  if(q.a.map(norm).includes(s)) return {ok:true, mode:'exact'};
+  const words = s.split(' ');
+  const missing = cueTokens(q).filter(c=>!words.some(w=>wordMatch(c,w)));
+  const f = tenseFlags(s), tOk = tenseOk(q.tense, f);
+  const err = ERR.find(([re])=> typeof re==='function' ? re(s) : re.test(s));
+  if(!missing.length && tOk && !err && words.length >= Math.min(5, cueTokens(q).length+1)) return {ok:true, mode:'own'};
+  const why = [];
+  if(missing.length) why.push('Nicht alle Wörter verwendet: '+missing.join(', '));
+  if(!tOk) why.push('Zeitform passt nicht – gesucht ist '+T[q.tense].name);
+  if(err) why.push('Grammatik: '+err[1]);
+  return {ok:false, why: why.join(' · ')};
+}
+
+
+const POOL_SIZE = T.reduce((s,t)=>s+t.gaps.length+t.mc.length,0) + WHICH.length + SENT.length;
+
+/* Lernspeicher je Aufgabe: falsch beantwortete und ungesehene Aufgaben kommen bevorzugt */
+let SEEN = {};
+try{ SEEN = JSON.parse(localStorage.getItem('tt-seen')||'{}')||{}; }catch(e){ SEEN={}; }
+const qkey = q => q.say || q.s || (q.w ? q.w+'|'+q.de : q.q + '|' + q.o.join('|'));
+function markQ(q, ok){ const k=qkey(q), r=SEEN[k]||(SEEN[k]={n:0,w:0}); r.n++; r.w = ok?0:1; try{ localStorage.setItem('tt-seen', JSON.stringify(SEEN)); }catch(e){} }
+function pickSmart(list, n){
+  const prio = q => { const r=SEEN[qkey(q)]; return !r ? 1 : r.w ? 0 : 2 + r.n; };
+  return shuffle(list).sort((a,b)=>prio(a)-prio(b)).slice(0,n);
+}
+
+/* Häufigkeit (grobe Orientierung für Schulenglisch) */
+const FREQ = [[0,95],[2,85],[4,55],[1,45],[5,35],[3,20]];
+
+/* =====================================================================
+   SPEICHER (nur im eigenen Browser, optional)
+   ===================================================================== */
+let PROG = {};
+try{ PROG = JSON.parse(localStorage.getItem('tt-progress')||'{}')||{}; }catch(e){ PROG = {}; }
+function saveProg(){ try{ localStorage.setItem('tt-progress', JSON.stringify(PROG)); }catch(e){} }
+function addResult(tid, ok){
+  const p = PROG[tid] || (PROG[tid] = {r:0,t:0});
+  p.t++; if(ok) p.r++;
+  saveProg(); updateChip(); renderSidebar();
+}
+function pct(tid){ const p=PROG[tid]; return p&&p.t ? Math.round(p.r/p.t*100) : null; }
+function updateChip(){
+  let r=0,t=0; Object.values(PROG).forEach(p=>{r+=p.r;t+=p.t});
+  document.getElementById('statChip').innerHTML = `Richtig: <b>${r}</b> / ${t}` + (t?` · ${Math.round(r/t*100)} %`:'');
+}
+
+/* =====================================================================
+   HILFSFUNKTIONEN
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; };
+function norm(s){
+  s = String(s).toLowerCase().replace(/[’`´‘]/g,"'").replace(/[.!?,;:–—„“"]/g,' ').replace(/\s+/g,' ').trim();
+  s = s.replace(/\bwon't\b/g,'will not').replace(/\bcan't\b/g,'can not').replace(/\bcannot\b/g,'can not')
+       .replace(/\blet's\b/g,'let us').replace(/n't\b/g,' not').replace(/'m\b/g,' am').replace(/'re\b/g,' are').replace(/'ll\b/g,' will')
+       .replace(/'s\b/g,' is').replace(/'ve\b/g,' have');
+  return s.replace(/\s+/g,' ').trim();
+}
+const canSpeak = 'speechSynthesis' in window;
+function say(t){
+  try{ const u=new SpeechSynthesisUtterance(t); u.lang='en-GB'; u.rate=.9; speechSynthesis.cancel(); speechSynthesis.speak(u); setStatus('Vorlesen: „'+t+'“'); }
+  catch(e){ setStatus('Vorlesen wird von diesem Browser nicht unterstützt'); }
+}
+function sayBtn(t){ return canSpeak ? `<button class="say" title="Vorlesen" data-say="${esc(t)}">🔊</button>` : ''; }
+function setStatus(t){ $('status').textContent = t; }
+
+/* Zeitstrahl je Zeitform */
+function timeline(i){
+  const c = T[i].color, now = 160;
+  let g = '';
+  const dot = (x,r=6)=>`<circle cx="${x}" cy="44" r="${r}" fill="${c}"/>`;
+  switch(i){
+    case 0: [50,90,130,170,210,250].forEach(x=>g+=dot(x,5)); g+=`<text x="${now}" y="74" class="l" text-anchor="middle">immer wieder</text>`; break;
+    case 1: g+=`<path d="M135 44 q5 -9 10 0 t10 0 t10 0 t10 0 t10 0" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/>`+`<text x="${now}" y="74" class="l" text-anchor="middle">gerade jetzt</text>`; break;
+    case 2: g+=dot(70,7)+`<text x="70" y="74" class="l" text-anchor="middle">passiert &amp; vorbei</text>`; break;
+    case 3: g+=`<rect x="35" y="39" width="90" height="10" rx="5" fill="${c}" opacity=".55"/>`+`<path d="M85 14 l-6 14 h8 l-6 14" stroke="#e9eaed" stroke-width="2" fill="none" stroke-linejoin="round"/>`+`<text x="80" y="74" class="l" text-anchor="middle">lief gerade · when …</text>`; break;
+    case 4: g+=`<line x1="${now}" y1="44" x2="245" y2="44" stroke="${c}" stroke-width="2" stroke-dasharray="4 4"/>`+dot(250,7)+`<text x="250" y="74" class="l" text-anchor="middle">vermutlich</text>`; break;
+    case 5: g+=`<line x1="${now}" y1="44" x2="242" y2="44" stroke="${c}" stroke-width="3"/>`+dot(250,7)+`<text x="250" y="74" class="l" text-anchor="middle">geplant / absehbar</text>`; break;
+  }
+  return `<svg viewBox="0 0 320 84" width="320" height="84" style="max-width:100%;display:block">
+    <style>.l{font:11px Inter,sans-serif;fill:#9aa0aa}.s{font:10px Inter,sans-serif;fill:#6c727c}</style>
+    <line x1="14" y1="44" x2="300" y2="44" stroke="#4b505a" stroke-width="2"/>
+    <path d="M300 39 l8 5 l-8 5z" fill="#4b505a"/>
+    <line x1="${now}" y1="16" x2="${now}" y2="58" stroke="#6c727c" stroke-dasharray="3 3"/>
+    <text x="${now}" y="12" class="s" text-anchor="middle">JETZT</text>
+    <text x="16" y="12" class="s">Vergangenheit</text><text x="300" y="12" class="s" text-anchor="end">Zukunft</text>
+    ${g}</svg>`;
+}
+
+/* =====================================================================
+   NAVIGATION
+   ===================================================================== */
+let view = 'start', tab = 'erklaerung';
+function go(v, t){ stopTimer(); view=v; if(t) tab=t; if(location.hash.slice(1)!==v){ try{ location.hash=v; }catch(e){} } render(); }
+window.addEventListener('hashchange',()=>{ const h=location.hash.slice(1)||'start'; if(h!==view){ stopTimer(); view=h; tab='erklaerung'; render(); } });
+
+function renderSidebar(){
+  const n = (id,ico,lbl,sub,extra='') => `<button class="nav ${view===id?'active':''}" onclick="go('${id}','erklaerung')">${ico}<span class="lbl">${lbl}${sub?`<small>${sub}</small>`:''}</span>${extra}</button>`;
+  let h = `<div class="sec">Allgemein</div>` + n('start','<span class="ico">⌂</span>','Übersicht','Alle Zeitformen auf einen Blick');
+  h += `<div class="sec">Zeitformen</div>`;
+  T.forEach(t=>{ const p=pct(t.id); h += n(t.id,`<span class="dot" style="background:${t.color}"></span>`,t.name,t.short, p!==null?`<span class="pct">${p}%</span>`:''); });
+  h += `<div class="sec">Vergleiche</div>`;
+  CMP.forEach(c=> h += n(c.id,'<span class="ico">⇄</span>',c.title.replace(' vs. ',' ↔ '),''));
+  h += `<div class="sec">Training</div>`;
+  h += n('probe','<span class="ico">✎</span>','Proben-Modus','Wie eine Schulprobe, mit Note');
+  h += n('saetze','<span class="ico">✍</span>','Sätze bilden','Aus Stichwörtern ganze Sätze');
+  h += n('mix','<span class="ico">★</span>','Gemischter Test','Alle Zeitformen, zufällig');
+  h += n('welche','<span class="ico">?</span>','Welche Zeitform?','Sätze zuordnen');
+  $('sidebar').innerHTML = h;
+}
+
+function render(){
+  renderSidebar();
+  const m = $('main');
+  const ti = T.findIndex(t=>t.id===view);
+  const ci = CMP.findIndex(c=>c.id===view);
+  if(ti>=0) renderTense(ti);
+  else if(ci>=0) renderCompare(ci);
+  else if(view==='probe') renderProbeSetup();
+  else if(view==='saetze') renderSaetze();
+  else if(view==='mix') startQuiz(buildMix(), 'Gemischter Test', null, m, true);
+  else if(view==='welche') startQuiz(buildWhich(), 'Welche Zeitform?', null, m, true);
+  else renderStart();
+  document.querySelector('main').scrollTop = 0;
+}
+
+/* ---------- Übersicht ---------- */
+function renderStart(){
+  let h = `<div class="head"><div class="tt"><h2>Englische Zeitformen üben</h2>
+    <div class="de">Wähle links eine Zeitform: Erklärung, Beispiele mit Übersetzung und Übungen mit sofortiger Rückmeldung. Aufgabenpool: <b>${POOL_SIZE} Aufgaben</b>.</div></div></div>
+    <div class="grid">`;
+  T.forEach((t,i)=>{ const p=pct(t.id);
+    h += `<button class="card" onclick="go('${t.id}','erklaerung')">
+      <span class="nm" style="color:${t.color}">${t.name}</span>
+      <span class="ds">${t.de} – <i>${t.short}</i></span>
+      <span class="mono" style="align-self:flex-start;margin-top:4px">${esc(t.examples[0][0])}</span>
+      <span class="bar"><i style="width:${p||0}%;background:${t.color}"></i></span>
+      <span class="ds" style="font-size:12px">${p!==null?`Übungen: ${p} % richtig (${PROG[t.id].r}/${PROG[t.id].t})`:'Noch nicht geübt'}</span>
+    </button>`; });
+  h += `</div>
+  <div class="panel" style="margin-top:16px"><h3>Wie oft kommt welche Zeitform vor?</h3>
+    <p class="muted" style="margin-top:0;font-size:13.5px">Grobe Orientierung für Alltags- und Schulenglisch: Simple Present und Simple Past sind die „Arbeitstiere“.</p>
+    <div class="freq">${FREQ.map(([i,v])=>`<span>${T[i].name}</span><span class="b"><i style="width:${v}%;background:${T[i].color}"></i></span><span class="muted">${v>=80?'sehr oft':v>=50?'oft':v>=30?'mittel':'seltener'}</span>`).join('').replace(/<span class="muted">(sehr oft|oft|mittel|seltener)<\/span>/g,(a,b)=>`<span class="muted" style="font-size:12px">${b}</span>`)}</div>
+    <div class="merk" style="margin-top:14px">Zwischen <b>Simple Present</b> und <b>Present Progressive</b> nutzt man das Simple Present häufiger. Für abgeschlossene Handlungen in der Vergangenheit ist das <b>Simple Past</b> die Standardform.</div>
+  </div>
+  <div class="panel"><h3>Schnellstart</h3><div class="modes">
+    <button class="btn primary" onclick="go('probe')">✎ Proben-Modus</button>
+    <button class="btn" onclick="go('mix')">★ Gemischter Test</button>
+    <button class="btn" onclick="go('saetze')">✍ Sätze bilden</button>
+    <button class="btn" onclick="go('welche')">? Welche Zeitform?</button>
+    <button class="btn" onclick="go('cmp-present')">⇄ Vergleiche ansehen</button>
+    <button class="btn" onclick="resetProg()">Fortschritt zurücksetzen</button>
+  </div></div>`;
+  $('main').innerHTML = h; setStatus('Übersicht');
+}
+function resetProg(){ PROG={}; saveProg(); SEEN={}; try{ localStorage.removeItem('tt-seen'); }catch(e){} updateChip(); render(); setStatus('Fortschritt zurückgesetzt'); }
+
+/* ---------- Zeitform ---------- */
+function renderTense(i){
+  const t = T[i];
+  let h = `<div class="head"><div class="tt"><h2 style="color:${t.color}">${t.name}</h2>
+      <div class="de">${t.de}</div>
+      <span class="badge" style="background:${t.color}22;color:${t.color}">${t.short}</span></div>
+      <div class="timeline">${timeline(i)}</div></div>
+    <div class="tabs">
+      ${[['erklaerung','Erklärung'],['beispiele','Beispiele'],['luecken','Lückentext'],['auswahl','Multiple Choice']].map(([k,l])=>`<button class="tab ${tab===k?'active':''}" onclick="go('${t.id}','${k}')">${l}</button>`).join('')}
+    </div><div id="tabBody"></div>`;
+  $('main').innerHTML = h;
+  const b = $('tabBody');
+  if(tab==='erklaerung'){
+    b.innerHTML = `
+      <div class="panel"><h3>Verwendung</h3><ul class="clean">${t.use.map(u=>`<li>${u}</li>`).join('')}</ul></div>
+      <div class="panel"><h3>Bildung</h3><div class="form">${t.form.map(([k,v])=>`<span class="k">${k}</span><span class="v">${v}</span>`).join('')}</div></div>
+      <div class="panel"><h3>Regeln &amp; Stolperfallen</h3><ul class="clean">${t.rules.map(u=>`<li>${u}</li>`).join('')}</ul>
+        ${t.irregular?`<div style="margin-top:14px" class="tbl-scroll"><table class="cmp"><tr><th>Grundform</th><th>Simple Past</th><th>Grundform</th><th>Simple Past</th></tr>${
+          Array.from({length:Math.ceil(t.irregular.length/2)},(_,r)=>{const a=t.irregular[r*2],c=t.irregular[r*2+1]||['',''];return `<tr><td>${a[0]}</td><td><b>${a[1]}</b></td><td>${c[0]}</td><td><b>${c[1]}</b></td></tr>`}).join('')
+        }</table></div>`:''}</div>
+      <div class="panel"><h3>Signalwörter</h3><div class="signals">${t.signal.map(s=>`<span class="sig">${s}</span>`).join('')}</div></div>
+      <div class="merk" style="margin-bottom:12px">${t.merk}</div>
+      <div class="tip">${t.tip}</div>
+      <div class="actions"><button class="btn" onclick="go('${t.id}','beispiele')">Weiter zu den Beispielen →</button></div>`;
+    setStatus(t.name+' · Erklärung');
+  } else if(tab==='beispiele'){
+    b.innerHTML = `<div class="panel"><h3>Beispiele</h3>${t.examples.map(([en,de])=>`<div class="ex">${sayBtn(en)}<div><div class="en">${esc(en)}</div><div class="de">→ ${esc(de)}</div></div></div>`).join('')}</div>
+      <div class="merk">${t.merk}</div>
+      <div class="actions"><button class="btn primary" onclick="go('${t.id}','luecken')">Jetzt üben →</button></div>`;
+    setStatus(t.name+' · Beispiele'+(canSpeak?' · 🔊 zum Vorlesen anklicken':''));
+  } else {
+    const items = tab==='luecken'
+      ? pickSmart(t.gaps.map(g=>({type:'gap',tense:i,...g})),10)
+      : pickSmart(t.mc.map(q=>({type:'mc',tense:i,...q})),8);
+    startQuiz(items, t.name+' · '+(tab==='luecken'?'Lückentext ('+items.length+' aus '+t.gaps.length+')':'Multiple Choice ('+items.length+' aus '+t.mc.length+')'), i, b, false);
+  }
+}
+
+/* ---------- Vergleich ---------- */
+function renderCompare(ci){
+  const c = CMP[ci], A=T[c.a], B=T[c.b];
+  $('main').innerHTML = `<div class="head"><div class="tt"><h2>${c.title}</h2><div class="de">Direkter Vergleich</div></div></div>
+    <div class="panel"><p style="margin:0">${c.intro}</p></div>
+    <div class="panel"><h3>Gegenüberstellung</h3><div class="tbl-scroll"><table class="cmp">
+      <tr><th style="color:${A.color}">${A.name}</th><th style="color:${B.color}">${B.name}</th></tr>
+      ${c.rows.map(([x,y])=>`<tr><td><div style="display:flex;gap:10px;align-items:center">${sayBtn(x)}${esc(x)}</div></td><td><div style="display:flex;gap:10px;align-items:center">${sayBtn(y)}${esc(y)}</div></td></tr>`).join('')}
+    </table></div></div>
+    <div class="panel"><h3>Typische Signalwörter</h3><div class="tbl-scroll"><table class="cmp">
+      <tr><th style="color:${A.color}">${A.name}</th><th style="color:${B.color}">${B.name}</th></tr>
+      <tr><td><div class="signals">${c.sigA.map(s=>`<span class="sig">${s}</span>`).join('')}</div></td><td><div class="signals">${c.sigB.map(s=>`<span class="sig">${s}</span>`).join('')}</div></td></tr>
+    </table></div></div>
+    <div class="panel"><h3>Zeitstrahl</h3><div style="display:flex;gap:14px;flex-wrap:wrap"><div class="timeline">${timeline(c.a)}</div><div class="timeline">${timeline(c.b)}</div></div></div>
+    <div class="merk" style="margin-bottom:12px"><b>Merksatz:</b><br>${c.merk}</div>
+    ${c.tip?`<div class="tip">${c.tip}</div>`:''}
+    <div class="actions"><button class="btn primary" onclick="startCmpQuiz(${ci})">Diesen Vergleich üben →</button></div>
+    <div id="cmpQuiz" style="margin-top:16px"></div>`;
+  setStatus('Vergleich: '+c.title);
+}
+function startCmpQuiz(ci){
+  const c=CMP[ci];
+  const items = shuffle([
+    ...T[c.a].gaps.map(g=>({type:'gap',tense:c.a,...g})),
+    ...T[c.b].gaps.map(g=>({type:'gap',tense:c.b,...g})),
+    ...T[c.a].mc.map(q=>({type:'mc',tense:c.a,...q})),
+    ...T[c.b].mc.map(q=>({type:'mc',tense:c.b,...q})),
+  ]).slice(0,10);
+  startQuiz(items, c.title, null, $('cmpQuiz'), true);
+  $('cmpQuiz').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ---------- Testsammlungen ---------- */
+function buildMix(){
+  let all=[];
+  T.forEach((t,i)=>{ all.push(...pickSmart(t.gaps.map(g=>({type:'gap',tense:i,...g})),2)); all.push(...pickSmart(t.mc.map(q=>({type:'mc',tense:i,...q})),1)); });
+  all.push(...pickSmart(SENT_LONG,3).map(prepSent));
+  return shuffle(all).concat(buildWhich().slice(0,3));
+}
+function buildWhich(n=12){
+  return pickSmart(WHICH.map(([s,c])=>({type:'mc',tense:c,which:true,q:'Welche Zeitform? „'+s+'“',say:s,o:T.map(t=>t.name),c,x:T[c].name+': '+T[c].short+'.'})), n);
+}
+
+/* =====================================================================
+   QUIZ-ENGINE
+   ===================================================================== */
+let Q = null;
+function startQuiz(items, title, tenseIdx, el, showTag){
+  Q = {items, title, tenseIdx, el, showTag, i:0, right:0, done:false, answered:false, wrong:[]};
+  drawQ();
+}
+function drawQ(){
+  const q = Q.items[Q.i], n=Q.items.length;
+  const t = T[q.tense];
+  let body;
+  if(q.type==='gap'){
+    const [pre,post] = q.s.split('___');
+    const w = Math.max(...q.a.map(a=>a.length))+2;
+    body = `<div class="qtext">${esc(pre)}<input class="gapin" id="gapIn" style="--w:${w}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="…"> <span class="verb">(${esc(q.v)})</span>${esc(post||'')}</div>
+      <div class="muted" style="font-size:13px">Setze das Verb in der richtigen Form ein. Kurzformen wie <i>doesn't</i> oder <i>I'm</i> sind erlaubt.</div>
+      <div class="actions"><button class="btn primary" id="chk" onclick="checkGap()">Prüfen</button><button class="btn" onclick="hint()">Tipp</button></div>`;
+  } else if(q.type==='sent'){
+    body = sentTask(q, 'gapIn', '') + `
+      <div class="muted" style="font-size:13px;margin-top:8px">Bilde aus den Wörtern einen vollständigen englischen Satz in der passenden Zeitform. Wörter dürfen verändert und ergänzt werden.</div>
+      <div class="actions"><button class="btn primary" id="chk" onclick="checkGap()">Prüfen</button><button class="btn" onclick="hint()">Tipp</button></div>`;
+  } else {
+    body = `<div class="qtext" style="display:flex;gap:10px;align-items:flex-start">${q.say?sayBtn(q.say):''}<span>${esc(q.q)}</span></div>
+      <div class="opts">${q.o.map((o,k)=>`<button class="opt" data-k="${k}" onclick="pick(${k})">${esc(o)}</button>`).join('')}</div>`;
+  }
+  Q.el.innerHTML = `<div class="panel">
+    <div class="prog"><span>${esc(Q.title)}</span><span class="b"><i style="width:${Q.i/n*100}%"></i></span><span>${Q.i+1} / ${n}</span><span>✓ ${Q.right}</span></div>
+    ${Q.showTag && !q.which && q.type!=='sent' ? `<span class="qtag" style="background:${t.color}22;color:${t.color}">${t.name}</span>`:''}
+    ${body}
+    <div class="fb" id="fb"></div>
+    <div class="actions" id="next" style="display:none"><button class="btn primary" id="nextBtn" onclick="nextQ()">${Q.i+1<n?'Weiter →':'Ergebnis anzeigen'}</button></div>
+  </div>`;
+  Q.answered=false;
+  const inp=$('gapIn'); if(inp){ inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); Q.answered?nextQ():checkGap(); } }); setTimeout(()=>{ try{inp.focus({preventScroll:true})}catch(e){} },30); }
+  setStatus(Q.title+' · Aufgabe '+(Q.i+1)+' von '+n);
+}
+function feedback(ok, html){
+  const fb=$('fb'); fb.className='fb show '+(ok?'ok':'bad'); fb.innerHTML=html;
+  $('next').style.display='flex'; Q.answered=true;
+  if(ok) Q.right++;
+  markQ(Q.items[Q.i], ok);
+  addResult(T[Q.items[Q.i].tense].id, ok);
+  setTimeout(()=>{ const b=$('nextBtn'); if(b) try{b.focus({preventScroll:true})}catch(e){} },30);
+}
+function checkGap(){
+  if(Q.answered) return;
+  const q=Q.items[Q.i], inp=$('gapIn'), v=inp.value;
+  if(!v.trim()){ inp.focus(); setStatus('Bitte zuerst eine Antwort eingeben'); return; }
+  const ev = q.type==='sent' ? evalSent(q,v) : null;
+  const ok = ev ? ev.ok : q.a.map(norm).includes(norm(v));
+  inp.classList.add(ok?'ok':'bad'); inp.readOnly=true; $('chk').disabled=true;
+  if(q.type==='sent'){
+    if(!ok) Q.wrong.push({q:esc(q.w)+' → <u>'+esc(v)+'</u>', a:q.a[0], k:Q.i});
+    return feedback(ok, sentFeedback(q, v, ev) + (ok?'':`<div class="actions" style="margin-top:10px"><button class="btn" id="ovr" onclick="overrideQ()">Meine Lösung war auch richtig</button></div>`));
+  }
+  const full = q.s.replace('___', q.a[0]);
+  if(!ok) Q.wrong.push({q:q.s.replace('___','<u>'+esc(v)+'</u>'), a:full});
+  feedback(ok, `<div class="t">${ok?'✓ Richtig!':'✗ Leider falsch'}</div>
+    <div style="display:flex;gap:10px;align-items:center">${sayBtn(full)}<span><b>${esc(full)}</b></span></div>
+    <div class="muted" style="font-size:13.5px;margin-top:4px">${esc(q.h)}</div>`);
+}
+function hint(){ if(Q.answered) return; const q=Q.items[Q.i]; const fb=$('fb'); fb.className='fb show'; fb.style.background='rgba(240,163,58,.08)'; fb.style.border='1px solid rgba(240,163,58,.4)';
+  const txt = q.type==='sent' ? 'Zeitform: '+T[q.tense].name+' ('+T[q.tense].short+'). Satz beginnt mit: „'+q.a[0].split(' ').slice(0,2).join(' ')+' …“' : q.h;
+  fb.innerHTML='<b style="color:var(--warn)">Tipp:</b> '+esc(txt); }
+
+/* ---------- Ansicht „Sätze bilden“ ---------- */
+function lenSeg(cb){
+  return `<div class="seg">${[['lang','Lange Sätze ('+SENT_LONG.length+')'],['kurz','Kurze Sätze ('+SENT_SHORT.length+')'],['mix','Gemischt ('+SENT.length+')']].map(([k,l])=>`<button class="btn ${SCFG.len===k?'on':''}" onclick="SCFG.len='${k}';${cb}">${l}</button>`).join('')}</div>`;
+}
+function renderSaetze(){
+  $('main').innerHTML = `<div class="head"><div class="tt"><h2>✍ Sätze bilden</h2>
+    <div class="de">Bilde aus den Stichwörtern einen vollständigen englischen Satz. Manchmal fehlt der deutsche Satz – dann formulierst du selbst. Mehrere Lösungen sind möglich.</div></div></div>
+    <div class="panel" style="padding:12px 16px"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span class="muted" style="font-size:13px">Satzlänge</span>${lenSeg('renderSaetze()')}</div></div>
+    <div id="sq"></div>`;
+  startQuiz(pickSmart(sentPool(SCFG.len),10).map(prepSent), 'Sätze bilden', null, $('sq'), false);
+}
+
+/* ---------- Hilfen für „Sätze bilden“ ---------- */
+function sentTask(q, id, val){
+  return `<div class="words">${q.w.split('/').map(x=>`<span class="word">${esc(x.trim())}</span>`).join('')}</div>
+    ${q.hideDe ? `<div class="detask">Ohne deutsche Vorgabe: Bilde einen <b>eigenen sinnvollen Satz</b> mit allen Wörtern im <b style="color:${T[q.tense].color}">${T[q.tense].name}</b>.</div>`
+               : `<div class="detask">Deutsch: <b>${esc(q.de)}</b></div>`}
+    <input class="sentin" id="${id}" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Schreibe hier den englischen Satz …" value="${esc(val||'')}">`;
+}
+function lev(a,b){ const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]); for(let j=1;j<=n;j++)d[0][j]=j;
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)); return d[m][n]; }
+function closest(q, v){ const nv=norm(v); let best=q.a[0], bd=1e9; q.a.forEach(a=>{ const d=lev(nv,norm(a)); if(d<bd){bd=d;best=a;} }); return {best, d:bd}; }
+function wordDiff(v, sol){ // markiert Wörter der Antwort, die in der Lösung fehlen, und umgekehrt
+  const nv=norm(v).split(' '), ns=norm(sol).split(' ');
+  const cap = (w,i) => w==='i' ? 'I' : i===0 ? w.charAt(0).toUpperCase()+w.slice(1) : w;
+  const sv=new Set(ns), ss=new Set(nv);
+  return { mine: nv.map((w,i)=>sv.has(w)?esc(cap(w,i)):`<span class="x">${esc(cap(w,i))}</span>`).join(' '),
+           sol: ns.map((w,i)=>ss.has(w)?esc(cap(w,i)):`<span class="m">${esc(cap(w,i))}</span>`).join(' ') };
+}
+function sentFeedback(q, v, ev){
+  const t=T[q.tense], ok=ev.ok;
+  if(ok && ev.mode==='own'){
+    return `<div class="t">✓ Richtig – eigene Formulierung erkannt <span class="muted" style="font-weight:400">· ${t.name}</span></div>
+      <div style="font-size:14.5px">Alle Wörter verwendet, Zeitform passt, kein typischer Fehler gefunden.</div>
+      <div class="muted" style="font-size:13px;margin-top:4px">Zum Vergleich${q.hideDe?' (deutscher Satz: „'+esc(q.de)+'“)':''}: ${q.a.slice(0,2).map(esc).join(' · ')}</div>`;
+  }
+  if(ok){
+    const mine=q.a.find(a=>norm(a)===norm(v))||q.a[0], others=q.a.filter(a=>a!==mine);
+    return `<div class="t">✓ Richtig! <span class="muted" style="font-weight:400">· ${t.name}</span></div>
+      <div style="display:flex;gap:10px;align-items:center">${sayBtn(mine)}<b>${esc(mine)}</b></div>
+      ${others.length?`<div class="muted" style="font-size:13px;margin-top:4px">Auch möglich: ${others.slice(0,3).map(esc).join(' · ')}</div>`:''}`;
+  }
+  const c=closest(q,v), df=wordDiff(v,c.best);
+  return `<div class="t">✗ ${c.d<=3?'Fast richtig – schau genau hin!':'Leider falsch'} <span class="muted" style="font-weight:400">· gesucht: ${t.name}</span></div>
+    ${ev.why?`<div style="font-size:13.5px;color:var(--warn);margin-bottom:4px">${esc(ev.why)}</div>`:''}
+    <div class="diff" style="font-size:14.5px;margin:4px 0">Deine Antwort: ${df.mine}</div>
+    <div class="diff" style="display:flex;gap:10px;align-items:center;font-size:15px">${sayBtn(c.best)}<span>Lösung: ${df.sol}</span></div>
+    ${q.a.length>1?`<div class="muted" style="font-size:13px;margin-top:4px">Weitere richtige Lösungen: ${q.a.filter(a=>a!==c.best).slice(0,3).map(esc).join(' · ')}</div>`:''}
+    ${q.h?`<div class="muted" style="font-size:13px;margin-top:4px">${esc(q.h)}</div>`:''}`;
+}
+function overrideQ(){
+  const q=Q.items[Q.i]; Q.right++;
+  const p=PROG[T[q.tense].id]; if(p){ p.r++; saveProg(); updateChip(); renderSidebar(); }
+  markQ(q,true); Q.wrong=Q.wrong.filter(w=>w.k!==Q.i);
+  const fb=$('fb'); fb.className='fb show ok'; fb.insertAdjacentHTML('afterbegin','<div class="t" style="color:var(--ok)">✓ Als richtig gewertet</div>');
+  const b=$('ovr'); if(b) b.remove(); $('gapIn').classList.remove('bad'); $('gapIn').classList.add('ok');
+}
+function pick(k){
+  if(Q.answered) return;
+  const q=Q.items[Q.i], ok = k===q.c;
+  document.querySelectorAll('.opt').forEach(b=>{ const kk=+b.dataset.k; b.disabled=true; if(kk===q.c) b.classList.add('ok'); else if(kk===k) b.classList.add('bad'); });
+  if(!ok) Q.wrong.push({q:esc(q.q)+' → <u>'+esc(q.o[k])+'</u>', a:q.o[q.c]});
+  feedback(ok, `<div class="t">${ok?'✓ Richtig!':'✗ Leider falsch – richtig ist: '+esc(q.o[q.c])}</div><div class="muted" style="font-size:13.5px">${esc(q.x)}</div>`);
+}
+function nextQ(){
+  Q.i++;
+  if(Q.i>=Q.items.length) return drawResult();
+  drawQ();
+}
+function drawResult(){
+  const n=Q.items.length, p=Math.round(Q.right/n*100);
+  const msg = p===100?'Perfekt! 🎉':p>=80?'Sehr gut! 👍':p>=60?'Gut – noch etwas üben.':'Schau dir die Erklärung noch einmal an.';
+  const col = p>=80?'var(--ok)':p>=60?'var(--warn)':'var(--bad)';
+  Q.el.innerHTML = `<div class="panel" style="text-align:center">
+      <div class="muted">${esc(Q.title)}</div>
+      <div class="note" style="color:${noteFor(p)<=2?'var(--ok)':noteFor(p)<=4?'var(--warn)':'var(--bad)'}">${noteFor(p)}</div>
+      <div style="font-size:17px;margin-top:6px">Note ${noteFor(p)} – ${NOTENAME[noteFor(p)]} · ${Q.right} von ${n} richtig (${p} %)</div>
+      <div class="muted" style="margin-top:4px">${msg}</div>
+      <div class="actions" style="justify-content:center">
+        <button class="btn primary" onclick="retry()">Nochmal (neu gemischt)</button>
+        ${Q.tenseIdx!==null?`<button class="btn" onclick="go('${T[Q.tenseIdx].id}','erklaerung')">Zur Erklärung</button>`:''}
+        <button class="btn" onclick="go('start')">Zur Übersicht</button>
+      </div>
+      <p class="muted" style="font-size:12px;margin:12px 0 0">Notenschlüssel: ab 92 % → 1 · ab 81 % → 2 · ab 67 % → 3 · ab 50 % → 4 · ab 30 % → 5</p></div>
+    ${Q.wrong.length?`<div class="panel"><h3>Deine Fehler</h3>${Q.wrong.map(w=>`<div class="mist">${w.q}<br><span style="color:var(--ok)">✓ ${esc(w.a)}</span></div>`).join('')}</div>`:''}`;
+  setStatus('Ergebnis: '+Q.right+' von '+n+' richtig');
+}
+function retry(){
+  if(view==='mix'||view==='welche'||view==='saetze'||T.some(t=>t.id===view)) render();
+  else { const ci=CMP.findIndex(c=>c.id===view); if(ci>=0) startCmpQuiz(ci); }
+}
+
+/* =====================================================================
+   PROBEN-MODUS – alle Zeitformen gemischt, Auswertung erst am Ende
+   ===================================================================== */
+let PCFG = {n:20, min:0, typ:'mix'};
+let P = null;
+function stopTimer(){ if(P && P.timer){ clearInterval(P.timer); P.timer=null; } }
+
+function renderProbeSetup(){
+  stopTimer();
+  if(PCFG.typ==='saetze' && ![10,15,20,30].includes(PCFG.n)) PCFG.n=20;
+  if(PCFG.typ==='mix' && ![12,20,30,40].includes(PCFG.n)) PCFG.n=20;
+  const seg = (key, vals, fmt) => `<div class="seg">${vals.map(v=>`<button class="btn ${PCFG[key]===v?'on':''}" onclick="PCFG.${key}=${v};renderProbeSetup()">${fmt(v)}</button>`).join('')}</div>`;
+  $('main').innerHTML = `<div class="head"><div class="tt"><h2>✎ Proben-Modus</h2>
+      <div class="de">Wie eine echte Schulprobe: Alle sechs Zeitformen kommen gemischt dran. Du bekommst erst nach dem Abgeben eine Rückmeldung, dazu eine Note und eine Auswertung je Zeitform.</div></div></div>
+    <div class="panel"><h3>Art der Probe</h3><div class="seg">
+        <button class="btn ${PCFG.typ==='mix'?'on':''}" onclick="PCFG.typ='mix';renderProbeSetup()">Gemischt – alle Aufgabentypen</button>
+        <button class="btn ${PCFG.typ==='saetze'?'on':''}" onclick="PCFG.typ='saetze';renderProbeSetup()">✍ Nur Sätze bilden</button></div>
+      <p class="muted" style="margin:10px 0 0;font-size:13.5px">${PCFG.typ==='saetze'?`Aus Stichwörtern ganze englische Sätze schreiben – ${SENT.length} Satzaufgaben (${SENT_LONG.length} lange, ${SENT_SHORT.length} kurze) in allen sechs Zeitformen.`:`Lückentext, Multiple Choice, „Welche Zeitform?“ und Sätze bilden aus einem Pool von ${POOL_SIZE} Aufgaben.`}</p></div>
+    ${PCFG.typ==='saetze'?`<div class="panel"><h3>Satzlänge</h3>${lenSeg('renderProbeSetup()')}
+      <p class="muted" style="margin:10px 0 0;font-size:13.5px">Bei etwa jeder dritten Aufgabe fehlt der deutsche Satz – dann bildest du einen eigenen Satz in der angegebenen Zeitform.</p></div>`:''}
+    <div class="panel"><h3>Anzahl der Aufgaben</h3>${seg('n',PCFG.typ==='saetze'?[10,15,20,30]:[12,20,30,40],v=>v+' Aufgaben')}</div>
+    <div class="panel"><h3>Zeitlimit</h3>${seg('min',[0,10,15,20],v=>v?v+' Minuten':'ohne Zeitlimit')}
+      <p class="muted" style="margin:10px 0 0;font-size:13.5px">Wenn die Zeit abläuft, wird die Probe automatisch abgegeben.</p></div>
+    <div class="panel"><h3>So läuft's</h3><ul class="clean">
+      <li>Bei „Sätze bilden“ werden mehrere richtige Formulierungen erkannt. Hast du eine andere korrekte Lösung, kannst du sie in der Auswertung als richtig werten</li>
+      <li>Falsch beantwortete Aufgaben kommen in der nächsten Probe bevorzugt wieder, danach Aufgaben, die du noch nicht gesehen hast</li>
+      <li>Mit <b>Zurück</b> oder den Nummernfeldern kannst du Aufgaben jederzeit noch einmal ändern</li>
+      <li>Wenn du fertig bist, klickst du auf <b>Abgeben</b></li>
+    </ul></div>
+    <div class="actions"><button class="btn primary" onclick="startProbe()">Probe starten →</button></div>`;
+  setStatus('Proben-Modus · Einstellungen');
+}
+
+function buildProbe(n){
+  if(PCFG.typ==='saetze') return shuffle(pickSmart(sentPool(SCFG.len), n)).map(prepSent);
+  const lists = T.map((t,i)=>pickSmart([...t.gaps.map(g=>({type:'gap',tense:i,...g})), ...t.mc.map(q=>({type:'mc',tense:i,...q}))], 999));
+  const which = buildWhich();
+  const nWhich = Math.round(n/6);
+  let out = which.slice(0,nWhich).concat(pickSmart(SENT_LONG, Math.round(n/5)).map(prepSent)), k=0;
+  while(out.length<n){ const l=lists[k%T.length]; if(l.length) out.push(l.shift()); k++; if(k>500) break; }
+  // gleiche Aufgabe nicht doppelt (MC und Which können sich nicht doppeln, Gaps sind eindeutig)
+  return shuffle(out);
+}
+function startProbe(){
+  const items = buildProbe(PCFG.n);
+  P = {items, ovr:{}, ans:Array(items.length).fill(null), i:0, end: PCFG.min? Date.now()+PCFG.min*60000 : null, timer:null, confirm:false, done:false};
+  if(P.end) P.timer = setInterval(tick, 500);
+  drawProbe();
+}
+function tick(){
+  if(!P || P.done) return stopTimer();
+  const left = Math.max(0, P.end-Date.now());
+  const el = $('ptimer');
+  if(el){ const s=Math.ceil(left/1000); el.textContent='⏱ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); el.classList.toggle('low', s<=60); }
+  if(left<=0){ saveGap(); gradeProbe(true); }
+}
+function saveGap(){ const inp=$('pIn'); if(inp && P) P.ans[P.i] = inp.value.trim() ? inp.value : null; }
+function drawProbe(){
+  const q=P.items[P.i], n=P.items.length, done=P.ans.filter(a=>a!==null).length;
+  let body;
+  if(q.type==='gap'){
+    const [pre,post]=q.s.split('___'); const w=Math.max(...q.a.map(a=>a.length))+2;
+    body = `<div class="qtext">${esc(pre)}<input class="gapin" id="pIn" style="--w:${w}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="…" value="${esc(P.ans[P.i]||'')}"> <span class="verb">(${esc(q.v)})</span>${esc(post||'')}</div>
+      <div class="muted" style="font-size:13px">Setze das Verb in der richtigen Form ein.</div>`;
+  } else if(q.type==='sent'){
+    body = sentTask(q, 'pIn', P.ans[P.i]) + `<div class="muted" style="font-size:13px;margin-top:8px">Bilde einen vollständigen englischen Satz in der passenden Zeitform.</div>`;
+  } else {
+    body = `<div class="qtext">${esc(q.q)}</div>
+      <div class="opts">${q.o.map((o,k)=>`<button class="opt ${P.ans[P.i]===k?'sel':''}" onclick="pPick(${k})">${esc(o)}</button>`).join('')}</div>`;
+  }
+  $('main').innerHTML = `<div class="panel">
+    <div class="pbar"><span class="ttl">✎ ${PCFG.typ==='saetze'?'Probe: Sätze bilden':'Probe'}</span><span class="muted">Aufgabe ${P.i+1} von ${n} · ${done} beantwortet</span><span style="flex:1"></span>${P.end?'<span class="timer" id="ptimer">⏱</span>':''}</div>
+    <div class="pdots">${P.items.map((_,k)=>`<button class="pd ${P.ans[k]!==null?'done':''} ${k===P.i?'cur':''}" onclick="pJump(${k})">${k+1}</button>`).join('')}</div>
+    ${body}
+    <div class="actions">
+      <button class="btn" onclick="pJump(${P.i-1})" ${P.i===0?'disabled':''}>← Zurück</button>
+      ${P.i+1<n?`<button class="btn primary" id="pNext" onclick="pJump(${P.i+1})">Weiter →</button>`:''}
+      <span style="flex:1"></span>
+      <button class="btn ${P.i+1===n?'primary':''}" onclick="pSubmit()">Abgeben</button>
+    </div>
+    ${P.confirm?`<div class="confirm"><b>Noch ${n-done} Aufgabe${n-done===1?'':'n'} offen.</b> Trotzdem abgeben? Offene Aufgaben zählen als falsch.
+      <div class="actions"><button class="btn primary" onclick="gradeProbe(false)">Ja, abgeben</button><button class="btn" onclick="P.confirm=false;pJump(P.ans.findIndex(a=>a===null))">Zur ersten offenen Aufgabe</button></div></div>`:''}
+  </div>`;
+  if(P.end) tick();
+  const inp=$('pIn');
+  if(inp){
+    inp.addEventListener('input',()=>{ saveGap(); const d=document.querySelectorAll('.pd')[P.i]; if(d) d.classList.toggle('done', P.ans[P.i]!==null); });
+    inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); P.i+1<n ? pJump(P.i+1) : pSubmit(); } });
+    setTimeout(()=>{ try{inp.focus({preventScroll:true})}catch(e){} },30);
+  }
+  setStatus('Probe · Aufgabe '+(P.i+1)+' von '+n);
+}
+function pJump(k){ if(k<0||k>=P.items.length) return; saveGap(); P.i=k; drawProbe(); }
+function pPick(k){ P.ans[P.i]=k; P.confirm=false; if(P.i+1<P.items.length){ drawProbe(); setTimeout(()=>pJump(P.i+1),180); } else drawProbe(); }
+function pSubmit(){ saveGap(); if(P.ans.some(a=>a===null)){ P.confirm=true; drawProbe(); return; } gradeProbe(false); }
+
+function pOk(q,a){ if(a===null) return false; return q.type==='mc' ? a===q.c : q.type==='sent' ? evalSent(q,a).ok : q.a.map(norm).includes(norm(a)); }
+function noteFor(p){ return p>=92?1:p>=81?2:p>=67?3:p>=50?4:p>=30?5:6; }
+const NOTENAME = {1:'sehr gut',2:'gut',3:'befriedigend',4:'ausreichend',5:'mangelhaft',6:'ungenügend'};
+
+function gradeProbe(timeUp){
+  if(!P || P.done) return;
+  P.done=true; P.timeUp=timeUp; stopTimer();
+  P.items.forEach((q,k)=>{ const ok=pOk(q,P.ans[k]); markQ(q, ok); addResult(T[q.tense].id, ok); });
+  showProbeResult();
+  document.querySelector('main').scrollTop=0;
+}
+function overrideProbe(k){
+  if(P.ovr[k]) return; P.ovr[k]=true;
+  const q=P.items[k], p=PROG[T[q.tense].id]; if(p){ p.r++; saveProg(); updateChip(); renderSidebar(); }
+  markQ(q,true);
+  const sc=document.querySelector('main').scrollTop; showProbeResult(); document.querySelector('main').scrollTop=sc;
+}
+function showProbeResult(){
+  const timeUp=P.timeUp;
+  const n=P.items.length, res=P.items.map((q,k)=>pOk(q,P.ans[k])||!!P.ovr[k]);
+  const right=res.filter(Boolean).length, p=Math.round(right/n*100), note=noteFor(p);
+  const per = T.map((t,i)=>{ const ks=P.items.map((q,k)=>q.tense===i?k:-1).filter(k=>k>=0); return {t, n:ks.length, r:ks.filter(k=>res[k]).length}; }).filter(x=>x.n);
+  const col = note<=2?'var(--ok)':note<=4?'var(--warn)':'var(--bad)';
+  const weak = per.filter(x=>x.r/x.n<.67);
+  const showAns = (q,a) => a===null ? '<i class="muted">keine Antwort</i>' : esc(q.type==='mc'? q.o[a] : a);
+  const corr = q => q.type==='gap' ? q.s.replace('___', q.a[0]) : q.type==='sent' ? closest(q, P.ans[P.items.indexOf(q)]||'').best : q.o[q.c];
+  const prompt = q => q.type==='gap' ? esc(q.s)+' <span class="muted">('+esc(q.v)+')</span>' : q.type==='sent' ? '<b>'+esc(q.w)+'</b> <span class="muted">– '+(q.hideDe?'(ohne deutschen Satz) ':'')+esc(q.de)+'</span>' : esc(q.q);
+  $('main').innerHTML = `
+    ${timeUp?'<div class="tip" style="margin-bottom:14px"><b>Zeit abgelaufen!</b> Die Probe wurde automatisch abgegeben.</div>':''}
+    <div class="panel" style="text-align:center">
+      <div class="muted">Ergebnis deiner Probe</div>
+      <div class="note" style="color:${col}">${note}</div>
+      <div style="font-size:17px">${NOTENAME[note]} · ${right} von ${n} richtig (${p} %)</div>
+      <div class="actions" style="justify-content:center">
+        <button class="btn primary" onclick="startProbe()">Neue Probe</button>
+        <button class="btn" onclick="renderProbeSetup()">Einstellungen</button>
+        <button class="btn" onclick="go('start')">Zur Übersicht</button>
+      </div>
+      <p class="muted" style="font-size:12px;margin:12px 0 0">Notenschlüssel: ab 92 % → 1 · ab 81 % → 2 · ab 67 % → 3 · ab 50 % → 4 · ab 30 % → 5</p>
+    </div>
+    <div class="panel"><h3>Auswertung nach Zeitform</h3>
+      <div class="freq">${per.map(x=>`<span>${x.t.name}</span><span class="b"><i style="width:${x.r/x.n*100}%;background:${x.t.color}"></i></span><span class="muted" style="font-size:13px">${x.r} / ${x.n}</span>`).join('')}</div>
+      ${weak.length?`<div class="tip" style="margin-top:14px"><b>Noch üben:</b> ${weak.map(x=>`<a href="#${x.t.id}" style="color:inherit">${x.t.name}</a>`).join(', ')}</div>`:'<div class="merk" style="margin-top:14px">Alle Zeitformen sitzen – stark! 💪</div>'}
+    </div>
+    <div class="panel"><h3>Alle Aufgaben</h3>
+      <div class="pdots">${res.map((ok,k)=>`<span class="pd ${ok?'r':'w'}" style="display:grid;place-items:center">${k+1}</span>`).join('')}</div>
+      ${P.items.map((q,k)=>`<div class="rev"><span class="n">${k+1}.</span> ${res[k]?'<span style="color:var(--ok)">✓</span>':'<span style="color:var(--bad)">✗</span>'}
+        <span class="qtag" style="background:${T[q.tense].color}22;color:${T[q.tense].color};margin:0 0 0 6px">${T[q.tense].name}</span>
+        ${P.ovr[k]?'<span class="muted" style="font-size:12px;margin-left:6px">(selbst als richtig gewertet)</span>':''}${q.type==='sent'&&res[k]&&!P.ovr[k]&&evalSent(q,P.ans[k]).mode==='own'?'<span class="muted" style="font-size:12px;margin-left:6px">(eigene Formulierung erkannt)</span>':''}
+        <div style="margin:6px 0 0 26px">${prompt(q)}</div>
+        <div style="margin:4px 0 0 26px;font-size:14px">Deine Antwort: ${showAns(q,P.ans[k])}${res[k]?'':` · <span style="color:var(--ok)">richtig: <b>${esc(corr(q))}</b></span>`}</div>
+        ${res[k]?'':`<div class="muted" style="margin:2px 0 0 26px;font-size:13px">${esc(q.type==='gap'?q.h:q.type==='sent'?((P.ans[k]!==null?evalSent(q,P.ans[k]).why+' · ':'')+'Gesucht: '+T[q.tense].name+(q.a.length>1?' · auch möglich: '+q.a.slice(1,3).join(' · '):'')):q.x)}</div>`}
+        ${!res[k]&&q.type==='sent'&&P.ans[k]!==null?`<div style="margin:6px 0 0 26px"><button class="btn" style="padding:5px 12px;font-size:13px" onclick="overrideProbe(${k})">Meine Lösung war auch richtig</button></div>`:''}
+      </div>`).join('')}
+    </div>`;
+  setStatus('Probe abgegeben · Note '+note+' ('+p+' %)');
+}
+
+/* Vorlese-Knöpfe */
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-say]'); if(b){ e.stopPropagation(); say(b.dataset.say); } });
+
+/* Start */
+updateChip();
+const h0 = location.hash.slice(1);
+if(h0 && (T.some(t=>t.id===h0) || CMP.some(c=>c.id===h0) || ['mix','welche','start','probe','saetze'].includes(h0))) view=h0;
+render();
+</script>
+</body>
+</html>
