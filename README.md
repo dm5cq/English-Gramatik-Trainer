@@ -11,27 +11,47 @@ Die App ist **eine einzige HTML-Datei** (`index.html`). Sie läuft in jedem mode
 
 ## Inhalte
 
-Sechs Zeitformen, jeweils mit Erklärung, Bildung, Schreibregeln, Signalwörtern, Merksatz, Zeitstrahl und Beispielen mit deutscher Übersetzung (inkl. Vorlesefunktion):
+Sieben Zeitformen, jeweils mit Symbol, Farbe, Formel-Bausteinen, Leitfrage, Erklärung, Schreibregeln, Signalwörtern, Merksatz, Zeitstrahl und Beispielen mit deutscher Übersetzung. In den Beispielen sind die erkennbaren Verbteile farbig und die Endungen unterstrichen; alles lässt sich vorlesen (Englisch und Deutsch):
 
 - Simple Present
 - Present Progressive
 - Simple Past (mit Tabelle unregelmäßiger Verben)
 - Past Progressive
+- Present Perfect (mit Tabelle der unregelmäßigen Verben in 3 Formen)
 - Future I (will)
 - Going to Future
 
-Dazu vier direkte Vergleiche: Simple Present ↔ Present Progressive, Simple Past ↔ Present Progressive, Simple Past ↔ Past Progressive, will ↔ going to.
+Dazu fünf direkte Vergleiche: Simple Present ↔ Present Progressive, Simple Past ↔ Present Progressive, Simple Past ↔ Past Progressive, Simple Past ↔ Present Perfect, will ↔ going to.
+
+## Merkhilfe
+
+- **Großer Zeitstrahl** mit allen sieben Zeitformen von der Vergangenheit in die Zukunft (auch auf der Startseite)
+- **Entscheidungshilfe „Welche Zeitform passt?“** in zwei Schritten: Wann? → passende Leitfrage
+- **Formel-Karten** für jede Zeitform mit Merkbild, Leitfrage, Beispiel und Signalwörtern
+- **Unregelmäßige Verben** nach Merk-Mustern gruppiert (A–B–C, A–B–B, A–B–A)
+
+## Hilfen bei Legasthenie
+
+- **Lesehilfe** (oben rechts): leicht lesbare Schrift Lexend, drei Schriftgrößen, weite Abstände, dunkles oder helles Creme-Farbschema
+- **Feste Farbe und Symbol** je Zeitform – überall in der App gleich
+- **Vorlesen** von Beispielen, Lückensätzen und deutschen Sätzen
+- **Zweite Chance:** Bei nur einem falschen Buchstaben (bzw. einem kleinen Fehler im Satz) gibt es einen Hinweis und einen zweiten Versuch
+- **Fehler wiederholen:** sammelt alle noch nicht gelösten Aufgaben
+- **Dein nächster Schritt:** Die Startseite schlägt die schwächste oder noch nicht geübte Zeitform vor
 
 ## Übungen
 
-Insgesamt rund **400 Aufgaben**:
+Insgesamt über **500 Aufgaben**:
 
 | Übungsart | Umfang |
 |---|---|
-| Lückentext (Verb in richtige Form setzen) | ca. 125 |
-| Multiple Choice | 72 |
-| „Welche Zeitform?“ (Satz zuordnen) | 36 |
-| Sätze bilden aus Stichwörtern | 165 (64 lange, 101 kurze) |
+| Lückentext (Verb in richtige Form setzen) | 144 |
+| Multiple Choice | 102 |
+| „Welche Zeitform?“ (Satz zuordnen) | 44 |
+| Signalwort → Zeitform | 35 |
+| Sätze bilden aus Stichwörtern | 187 (74 lange, 113 kurze) |
+
+Jede Zeitform hat eigene Reiter für Lückentext, Multiple Choice, Sätze bilden und einen **Test mit Note**.
 
 **Sätze bilden:** Aus Stichwörtern wie `last summer / fly / Australia / stay / three weeks` wird ein ganzer englischer Satz. Bei etwa jeder dritten Aufgabe fehlt der deutsche Satz – dann formuliert man selbst. Mehrere Lösungen sind erlaubt: Neben den hinterlegten Musterlösungen erkennt die App auch eigene Formulierungen (alle Wörter verwendet, richtige Zeitform, keine typischen Fehler wie *didn't went* oder *she always eat*). Für korrekte, aber ungewöhnliche Lösungen gibt es den Knopf „Meine Lösung war auch richtig“.
 
@@ -42,6 +62,7 @@ Insgesamt rund **400 Aufgaben**:
 Wie eine echte Schulprobe:
 
 - gemischt aus allen Aufgabentypen oder nur „Sätze bilden“
+- frei wählbar, welche Zeitformen drankommen
 - 10 bis 40 Aufgaben, optional mit Zeitlimit (10/15/20 Minuten)
 - Rückmeldung erst nach dem Abgeben
 - Note 1–6, Auswertung je Zeitform und Liste aller Aufgaben mit Lösungen
@@ -61,4 +82,4 @@ Lernstand und falsch beantwortete Aufgaben werden nur im eigenen Browser gespeic
 ## Autor
 
 Idee und Prompt: **Stefan J. Kaiser DM5CQ / OE8KKS**
-Umsetzung: Claude (Anthropic), November 2026
+Umsetzung: Claude (Anthropic), November–Dezember 2026
