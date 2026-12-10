@@ -11,21 +11,20 @@ Die App ist **eine einzige HTML-Datei** (`index.html`). Sie läuft in jedem mode
 
 ## Inhalte
 
-Sieben Zeitformen, jeweils mit Symbol, Farbe, Formel-Bausteinen, Leitfrage, Erklärung, Schreibregeln, Signalwörtern, Merksatz, Zeitstrahl und Beispielen mit deutscher Übersetzung. In den Beispielen sind die erkennbaren Verbteile farbig und die Endungen unterstrichen; alles lässt sich vorlesen (Englisch und Deutsch):
+Alle **13 englischen Zeitformen**, aufgeteilt in **Grundlagen** und **Aufbau**, jeweils mit Symbol, Farbe, Formel-Bausteinen, Leitfrage, Erklärung, Schreibregeln, Signalwörtern, Merksatz, Zeitstrahl und Beispielen mit deutscher Übersetzung. In den Beispielen sind die erkennbaren Verbteile farbig und die Endungen unterstrichen; alles lässt sich vorlesen (Englisch und Deutsch):
 
-- Simple Present
-- Present Progressive
-- Simple Past (mit Tabelle unregelmäßiger Verben)
-- Past Progressive
-- Present Perfect (mit Tabelle der unregelmäßigen Verben in 3 Formen)
-- Future I (will)
-- Going to Future
+| | Gegenwart | Vergangenheit | Zukunft |
+|---|---|---|---|
+| **Grundlagen** | Simple Present · Present Progressive · Present Perfect | Simple Past · Past Progressive | Future I (will) · Going to Future |
+| **Aufbau** | Present Perfect Progressive | Past Perfect · Past Perfect Progressive | Future Progressive · Future II (Future Perfect) · Future Perfect Progressive |
 
-Dazu fünf direkte Vergleiche: Simple Present ↔ Present Progressive, Simple Past ↔ Present Progressive, Simple Past ↔ Past Progressive, Simple Past ↔ Present Perfect, will ↔ going to.
+Zum Present Perfect, Past Perfect und Future II gibt es eine Tabelle der unregelmäßigen Verben in drei Formen.
+
+Dazu acht direkte Vergleiche: Simple Present ↔ Present Progressive, Simple Past ↔ Present Progressive, Simple Past ↔ Past Progressive, Simple Past ↔ Present Perfect, Present Perfect ↔ Present Perfect Progressive, Simple Past ↔ Past Perfect, will ↔ going to, Future I ↔ Future II.
 
 ## Merkhilfe
 
-- **Großer Zeitstrahl** mit allen sieben Zeitformen von der Vergangenheit in die Zukunft (auch auf der Startseite)
+- **Großer Zeitstrahl** mit allen 13 Zeitformen von der Vergangenheit in die Zukunft (auch auf der Startseite)
 - **Entscheidungshilfe „Welche Zeitform passt?“** in zwei Schritten: Wann? → passende Leitfrage
 - **Formel-Karten** für jede Zeitform mit Merkbild, Leitfrage, Beispiel und Signalwörtern
 - **Unregelmäßige Verben** nach Merk-Mustern gruppiert (A–B–C, A–B–B, A–B–A)
@@ -37,19 +36,19 @@ Dazu fünf direkte Vergleiche: Simple Present ↔ Present Progressive, Simple Pa
 - **Vorlesen** von Beispielen, Lückensätzen und deutschen Sätzen
 - **Zweite Chance:** Bei nur einem falschen Buchstaben (bzw. einem kleinen Fehler im Satz) gibt es einen Hinweis und einen zweiten Versuch
 - **Fehler wiederholen:** sammelt alle noch nicht gelösten Aufgaben
-- **Dein nächster Schritt:** Die Startseite schlägt die schwächste oder noch nicht geübte Zeitform vor
+- **Dein nächster Schritt:** Die Startseite schlägt die schwächste oder noch nicht geübte Zeitform vor – erst die Grundlagen, dann den Aufbau
 
 ## Übungen
 
-Insgesamt über **500 Aufgaben**:
+Insgesamt **720 Aufgaben**:
 
 | Übungsart | Umfang |
 |---|---|
-| Lückentext (Verb in richtige Form setzen) | 144 |
-| Multiple Choice | 102 |
-| „Welche Zeitform?“ (Satz zuordnen) | 44 |
-| Signalwort → Zeitform | 35 |
-| Sätze bilden aus Stichwörtern | 187 (74 lange, 113 kurze) |
+| Lückentext (Verb in richtige Form setzen) | 210 |
+| Multiple Choice | 155 |
+| „Welche Zeitform?“ (Satz zuordnen) | 69 |
+| Signalwort → Zeitform | 51 |
+| Sätze bilden aus Stichwörtern | 235 (92 lange, 143 kurze) |
 
 Jede Zeitform hat eigene Reiter für Lückentext, Multiple Choice, Sätze bilden und einen **Test mit Note**.
 
@@ -62,7 +61,7 @@ Jede Zeitform hat eigene Reiter für Lückentext, Multiple Choice, Sätze bilden
 Wie eine echte Schulprobe:
 
 - gemischt aus allen Aufgabentypen oder nur „Sätze bilden“
-- frei wählbar, welche Zeitformen drankommen
+- frei wählbar, welche Zeitformen drankommen (oder schnell: alle, nur Grundlagen, nur Aufbau)
 - 10 bis 40 Aufgaben, optional mit Zeitlimit (10/15/20 Minuten)
 - Rückmeldung erst nach dem Abgeben
 - Note 1–6, Auswertung je Zeitform und Liste aller Aufgaben mit Lösungen

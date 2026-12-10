@@ -1092,9 +1092,14 @@ CMP.push({
 
 /* Signalwort-Aufgaben (automatisch aus eindeutigen Signalwörtern) */
 const SIG_EXCL = ['when','today','tomorrow','soon','tonight','this week','next year','next week / weekend','this summer','Look!','Be careful!','in 2050','for','when I was a child','in 2020','on Friday'];
-function whichItem(text, i, extra){ return {type:'mc',tense:i,which:true,o:SIDE.map(k=>T[k].name),c:SIDE.indexOf(i),x:T[i].name+': '+T[i].short+'.',...extra,q:text}; }
+function whichItem(text, i, extra){
+  const grp = (typeof groupOf==='function') ? groupOf(i) : SIDE;
+  const rnd = a => a.slice().sort(()=>Math.random()-.5);
+  const same = rnd(grp.filter(k=>k!==i)).slice(0,2);
+  const rest = rnd(SIDE.filter(k=>k!==i && !same.includes(k))).slice(0,4-same.length);
+  const opts = SIDE.filter(k=>k===i||same.includes(k)||rest.includes(k));
+  return {type:'mc',tense:i,which:true,o:opts.map(k=>T[k].name),c:opts.indexOf(i),x:T[i].name+': '+T[i].short+'.',...extra,q:text}; }
 const SIGNAL = [];
-T.forEach((t,i)=>t.signal.forEach(s=>{ if(!SIG_EXCL.includes(s)) SIGNAL.push(whichItem('Signalwort „'+s+'“ – welche Zeitform passt?', i, {})); }));
 
 /* Prüfung freier Sätze: Present Perfect erkennen */
 const PPSET = new Set(['been','gone','seen','eaten','done','had','made','taken','written','given','known','bought','lost','met','come','flown','driven','swum','sung','worn','slept','heard','told','sold','built','thought','found','read','run','begun','broken','chosen','forgotten','become','paid','sent','left','won','fallen','spoken','stolen','understood','got','gotten','kept','spent','taught','caught','brought','stood','felt','said','put','cut','hit','let','shut','learnt','woken','ridden','rung']);
@@ -1112,7 +1117,7 @@ function perfIdx(w){ // liefert Index des Partizips nach have/has, sonst -1
   return -1;
 }
 Object.assign(IRR, {swim:['swims','swam','swum','swimming'], break:['breaks','broke','broken','breaking'], find:['finds','found','finding'], speak:['speaks','spoke','spoken','speaking'],
-  forget:['forgets','forgot','forgotten','forgetting'], win:['wins','won','winning'], decide:['decides','decided','deciding'], born:['born'], afraid:['afraid','scared']});
+  forget:['forgets','forgot','forgotten','forgetting'], one:['an','a'], win:['wins','won','winning'], decide:['decides','decided','deciding'], born:['born'], afraid:['afraid','scared']});
 const _tf = tenseFlags;
 tenseFlags = function(s){ const f=_tf(s); f.perfect = perfIdx(s.split(' '))>=0; return f; };
 tenseOk = function(t, f){
@@ -1141,12 +1146,330 @@ function renderA11y(){
 }
 function toggleA11y(){ const a=$('a11y'); a.classList.toggle('show'); if(a.classList.contains('show')) renderA11y(); }
 
+/* =====================================================================
+   WEITERE ZEITFORMEN (Index 7–12): alle englischen Zeitformen
+   ===================================================================== */
+T.push(
+{ id:'present-perfect-progressive', name:'Present Perfect Progressive', de:'Verlaufsform der vollendeten Gegenwart', color:'#10b981', short:'läuft schon eine Weile – bis jetzt',
+  use:['Eine Handlung hat früher begonnen und <b>läuft bis jetzt</b> (oft noch weiter)','Die <b>Dauer</b> ist wichtig: How long …? · for … · since …','Etwas hat gerade aufgehört und man <b>sieht die Spuren</b>: <i>You\'re wet – have you been swimming?</i>'],
+  form:[['Bildung','<b>have / has + been</b> + Verb + <b>-ing</b>'],['bejaht','I <b>have been waiting</b> · she <b>has been waiting</b>'],['verneint','We <b>haven\'t been sleeping</b> well.'],['Frage','<b>How long have</b> you <b>been learning</b> English?']],
+  rules:['he / she / it → <b>has been</b>, sonst <b>have been</b>','<b>for</b> + Zeitraum · <b>since</b> + Zeitpunkt','Unterschied zum Present Perfect: hier zählt die <b>Dauer</b> (wie lange?), dort das <b>Ergebnis</b> (wie viel? fertig?)','<b>Achtung:</b> „Ich lerne seit 2 Jahren“ heißt <i>I have been learning for 2 years</i> – nicht <i>I learn since</i>!','Verben wie <i>know, like, own</i> stehen nicht in der -ing-Form → <i>I have known him for years</i>'],
+  signal:['How long …?','all day','all morning','lately','for hours','since'],
+  merk:'<b>Present Perfect Progressive = wie lange schon – bis jetzt.</b> Die Dauer steht im Mittelpunkt.',
+  tip:'<b>Merkbild:</b> Eine Stoppuhr ⏱️, die schon läuft und noch nicht gestoppt ist.',
+  gaps:[
+   {s:'I ___ for you for an hour!',v:'wait',a:['have been waiting'],h:'for + Dauer bis jetzt → have been + -ing'},
+   {s:'She ___ English for three years.',v:'learn',a:['has been learning'],h:'she → has been + -ing'},
+   {s:'It ___ all day.',v:'rain',a:['has been raining'],h:'all day → has been + -ing'},
+   {s:'How long ___ you been living here?',v:'have',a:['have'],h:'How long have you been …ing?'},
+   {s:'We ___ the house since 8 o\'clock.',v:'clean',a:['have been cleaning'],h:'since + Zeitpunkt'},
+   {s:'He is tired because he ___ football.',v:'play',a:['has been playing'],h:'Spuren jetzt sichtbar → has been playing'},
+   {s:'They ___ to each other for weeks.',v:'not / talk',a:["haven't been talking"],h:'they → haven\'t been + -ing'},
+   {s:'My mum ___ for this company since 2010.',v:'work',a:['has been working'],h:'since 2010 bis jetzt'},
+   {s:'Your eyes are red. ___ you been crying?',v:'have',a:['Have'],h:'Frage: Have you been …ing?'},
+   {s:'I ___ this book all morning.',v:'read',a:['have been reading'],h:'all morning → Dauer'},
+   {s:'The baby ___ for two hours.',v:'sleep',a:['has been sleeping'],h:'the baby = it → has been'},
+   {s:'We ___ for the bus for twenty minutes.',v:'wait',a:['have been waiting'],h:'for twenty minutes → Dauer bis jetzt'}],
+  mc:[
+   {q:'I ___ for two hours.',o:['have been waiting','am waiting since','waited','has been waiting'],c:0,x:'I → have been + -ing.'},
+   {q:'She has been ___ all day.',o:['work','worked','working','works'],c:2,x:'has been + Verb mit -ing.'},
+   {q:'How long ___ you been playing the guitar?',o:['are','have','do','did'],c:1,x:'How long have you been …ing?'},
+   {q:'It ___ raining since this morning.',o:['is','has been','was','have been'],c:1,x:'it → has been.'},
+   {q:'Welcher Satz betont die DAUER?',o:['I have read three books.','I have been reading all afternoon.','I read a book.','I am reading.'],c:1,x:'Dauer bis jetzt → Present Perfect Progressive.'},
+   {q:'„Ich lerne seit zwei Jahren Englisch.“',o:['I learn English since two years.','I am learning English for two years.','I have been learning English for two years.','I learned English two years.'],c:2,x:'Deutsches „seit“ + Gegenwart → Present Perfect (Progressive)!'},
+   {q:'He has been working here ___ 2015.',o:['for','since','ago','from'],c:1,x:'Zeitpunkt → since.'},
+   {q:'We have been waiting ___ 30 minutes.',o:['since','for','ago','by'],c:1,x:'Zeitraum → for.'},
+   {q:'You look tired. What ___ you been doing?',o:['have','has','are','did'],c:0,x:'you → have been.'},
+   {q:'Welcher Satz ist richtig?',o:['I have been knowing him for years.','I have known him for years.','I am knowing him for years.','I know him since years.'],c:1,x:'know steht nicht in der -ing-Form → Present Perfect.'}]},
+{ id:'past-perfect', name:'Past Perfect', de:'Vorvergangenheit (Plusquamperfekt)', color:'#d9485f', short:'noch früher als die Vergangenheit',
+  use:['Etwas passierte <b>vor</b> einer anderen Handlung in der Vergangenheit','Oft zusammen mit dem Simple Past: <i>When I arrived, the train <b>had left</b>.</i>','Mit <b>before, after, already, by the time, when</b>'],
+  form:[['Bildung','<b>had</b> + <b>3. Form</b> (für alle Personen gleich)'],['bejaht','I / she / they <b>had finished</b> · kurz: I<b>\'d</b> finished'],['verneint','She <b>hadn\'t seen</b> the film before.'],['Frage','<b>Had</b> you ever <b>been</b> there before?']],
+  rules:['<b>had</b> für alle Personen – kein has!','3. Form wie beim Present Perfect (gone, seen, eaten …) – Tabelle unten','Zwei Handlungen in der Vergangenheit: die <b>frühere</b> → Past Perfect, die <b>spätere</b> → Simple Past','Achtung: I<b>\'d</b> kann <i>I had</i> oder <i>I would</i> heißen'],
+  irr3:true, signal:['before','after','by the time','never … before','until'],
+  merk:'<b>Past Perfect = das Frühere in der Vergangenheit.</b> Erst passierte A (had + 3. Form), dann B (Simple Past).',
+  tip:'<b>Merkbild:</b> ⏮️ Zurückspulen: Du erzählst aus der Vergangenheit und springst noch ein Stück weiter zurück.',
+  gaps:[
+   {s:'When we arrived, the train ___.',v:'already / leave',a:['had already left'],h:'früher als „arrived“ → had + 3. Form'},
+   {s:'She was tired because she ___ well.',v:'not / sleep',a:["hadn't slept"],h:'Grund liegt davor → hadn\'t + 3. Form'},
+   {s:'After I ___ my homework, I watched TV.',v:'finish',a:['had finished'],h:'after → das Frühere → had finished'},
+   {s:'I ___ the sea before I went to Italy.',v:'never / see',a:['had never seen'],h:'never … before → Past Perfect'},
+   {s:'By the time we got there, the party ___.',v:'end',a:['had ended'],h:'by the time → had + 3. Form'},
+   {s:'He couldn\'t open the door because he ___ his key.',v:'lose',a:['had lost'],h:'lose – lost – lost'},
+   {s:'___ you ever been to London before you moved there?',v:'have',a:['Had'],h:'Frage in der Vorvergangenheit → Had'},
+   {s:'The film ___ when we turned on the TV.',v:'already / start',a:['had already started'],h:'already … when → Past Perfect'},
+   {s:'They were happy because they ___ the match.',v:'win',a:['had won'],h:'win – won – won'},
+   {s:'She ___ her grandmother for years before she visited her last summer.',v:'not / see',a:["hadn't seen"],h:'früher → hadn\'t seen'},
+   {s:'When I came home, my brother ___ all the cake.',v:'eat',a:['had eaten'],h:'eat – ate – eaten'},
+   {s:'We ___ dinner before the guests arrived.',v:'cook',a:['had cooked'],h:'before → das Frühere'}],
+  mc:[
+   {q:'When I arrived, the bus ___.',o:['has left','had left','left','was leaving'],c:1,x:'Der Bus fuhr VOR meiner Ankunft → had left.'},
+   {q:'She ___ never flown before her trip to Spain.',o:['has','had','was','did'],c:1,x:'Vorvergangenheit → had.'},
+   {q:'After he had ___ lunch, he went for a walk.',o:['eat','ate','eaten','eating'],c:2,x:'had + 3. Form: eaten.'},
+   {q:'Das Past Perfect wird gebildet mit …',o:['have/has + 3. Form','had + 3. Form','was/were + -ing','will + Grundform'],c:1,x:'had + 3. Form, für alle Personen gleich.'},
+   {q:'„Als ich ankam, war sie schon gegangen.“',o:['When I arrived, she already went.','When I arrived, she had already gone.','When I had arrived, she went.','When I arrive, she has gone.'],c:1,x:'Frühere Handlung → had gone, spätere → arrived.'},
+   {q:'Was passierte ZUERST? „When we got to the cinema, the film had started.“',o:['we got to the cinema','the film started'],c:1,x:'Die Handlung im Past Perfect passierte zuerst.'},
+   {q:'He was sad because his team ___.',o:['had lost','has lost','loses','will lose'],c:0,x:'Grund liegt davor → had lost.'},
+   {q:'By the time I finished, everyone ___ home.',o:['went','had gone','has gone','goes'],c:1,x:'by the time → Past Perfect.'},
+   {q:'They ___ eaten anything all day.',o:["hadn't","haven't","didn't","wasn't"],c:0,x:'Vorvergangenheit, verneint → hadn\'t.'},
+   {q:'Welches Signalwort passt oft zum Past Perfect?',o:['tomorrow','by the time','now','next week'],c:1,x:'by the time = bis / als → Past Perfect.'}]},
+{ id:'past-perfect-progressive', name:'Past Perfect Progressive', de:'Verlaufsform der Vorvergangenheit', color:'#b45309', short:'lief schon eine Weile, bevor …',
+  use:['Eine Handlung <b>lief schon eine Weile</b>, bevor etwas anderes in der Vergangenheit passierte','Die <b>Dauer</b> vor einem Zeitpunkt in der Vergangenheit ist wichtig (for, since)','Erklärt einen Zustand in der Vergangenheit: <i>She was tired because she had been working all day.</i>'],
+  form:[['Bildung','<b>had been</b> + Verb + <b>-ing</b> (für alle Personen gleich)'],['bejaht','I <b>had been waiting</b> for an hour when the bus came.'],['verneint','He <b>hadn\'t been listening</b>.'],['Frage','<b>How long had</b> you <b>been waiting</b>?']],
+  rules:['<b>had been</b> für alle Personen','die spätere Handlung steht meist im <b>Simple Past</b>','Unterschied zum Past Perfect: hier zählt die <b>Dauer</b>, nicht das Ergebnis'],
+  signal:['for … when','How long had …?','all day (before …)'],
+  merk:'<b>Past Perfect Progressive = es lief schon eine Weile, bevor … (in der Vergangenheit).</b>',
+  tip:'<b>Merkbild:</b> 🕰️ Die alte Uhr lief schon lange, als plötzlich etwas passierte.',
+  gaps:[
+   {s:'I ___ for an hour when the bus finally came.',v:'wait',a:['had been waiting'],h:'Dauer vor einem Zeitpunkt → had been + -ing'},
+   {s:'She was tired because she ___ all day.',v:'work',a:['had been working'],h:'Grund mit Dauer → had been working'},
+   {s:'They ___ for 20 minutes when it started to rain.',v:'play',a:['had been playing'],h:'for … when → had been + -ing'},
+   {s:'The streets were wet. It ___.',v:'rain',a:['had been raining'],h:'Spuren in der Vergangenheit → had been raining'},
+   {s:'He failed the test because he ___ in class.',v:'not / listen',a:["hadn't been listening"],h:'verneint → hadn\'t been + -ing'},
+   {s:'How long ___ you been living there before you moved?',v:'have',a:['had'],h:'How long had … been …ing?'},
+   {s:'We ___ for hours when we finally found the hotel.',v:'drive',a:['had been driving'],h:'drive → driving'},
+   {s:'Her eyes were red because she ___.',v:'cry',a:['had been crying'],h:'Spuren → had been crying'},
+   {s:'I ___ English for five years before I went to Australia.',v:'learn',a:['had been learning'],h:'for … before → had been learning'},
+   {s:'The children were dirty because they ___ in the garden.',v:'play',a:['had been playing'],h:'Grund mit Dauer'}],
+  mc:[
+   {q:'I ___ for two hours when she arrived.',o:['have been waiting','had been waiting','was waited','am waiting'],c:1,x:'Dauer vor einem Zeitpunkt in der Vergangenheit → had been waiting.'},
+   {q:'She was out of breath because she ___.',o:['had been running','has been running','runs','will run'],c:0,x:'Grund mit Dauer in der Vergangenheit.'},
+   {q:'Das Past Perfect Progressive wird gebildet mit …',o:['had + 3. Form','had been + -ing','have been + -ing','was + -ing'],c:1,x:'had been + Verb mit -ing.'},
+   {q:'They had been ___ for hours.',o:['walk','walked','walking','walks'],c:2,x:'had been + -ing.'},
+   {q:'How long ___ he been working there before he left?',o:['has','had','did','was'],c:1,x:'How long had … been …ing?'},
+   {q:'The ground was wet. It ___ all night.',o:['had been raining','has been raining','rains','is raining'],c:0,x:'Dauer vor einem Zeitpunkt in der Vergangenheit.'},
+   {q:'Welcher Satz betont die DAUER vor einem Zeitpunkt in der Vergangenheit?',o:['I had finished my work.','I had been working for hours.','I worked hard.','I was working.'],c:1,x:'had been + -ing + for hours.'},
+   {q:'We ___ listening, so we didn\'t understand.',o:["hadn't been","haven't been","weren't been","didn't been"],c:0,x:'verneint: hadn\'t been + -ing.'}]},
+{ id:'future-progressive', name:'Future Progressive', de:'Verlaufsform der Zukunft', color:'#6366f1', short:'läuft dann gerade',
+  use:['Eine Handlung wird zu einem <b>bestimmten Zeitpunkt in der Zukunft gerade laufen</b>','Höfliche Frage nach Plänen: <i>Will you be using the car tonight?</i>','Etwas, das ganz normal passieren wird: <i>I\'ll be seeing Tom at school anyway.</i>'],
+  form:[['Bildung','<b>will be</b> + Verb + <b>-ing</b>'],['bejaht','This time tomorrow I <b>will be lying</b> on the beach.'],['verneint','I <b>won\'t be working</b> tomorrow.'],['Frage','<b>Will</b> you <b>be using</b> the car tonight?']],
+  rules:['<b>will be</b> für alle Personen','wie das Present Progressive – nur in der Zukunft','Signal: ein <b>genauer Zeitpunkt in der Zukunft</b> (at 8 pm tomorrow, this time next week)'],
+  signal:['this time tomorrow','this time next week',"at 8 o'clock tomorrow",'all day tomorrow'],
+  merk:'<b>Future Progressive = zu einem Zeitpunkt in der Zukunft läuft es gerade.</b>',
+  tip:'<b>Merkbild:</b> 🎬 Spul den Film nach vorne: Morgen um 8 Uhr – was machst du <i>gerade</i>?',
+  gaps:[
+   {s:'This time tomorrow I ___ on the beach.',v:'lie',a:['will be lying'],h:'this time tomorrow → will be + -ing (lie → lying)'},
+   {s:'At 8 o\'clock tonight we ___ the match.',v:'watch',a:['will be watching'],h:'genauer Zeitpunkt in der Zukunft'},
+   {s:'Don\'t call at 7 – we ___ dinner.',v:'have',a:['will be having'],h:'have → having'},
+   {s:'___ you be using the car tonight?',v:'will',a:['Will'],h:'Frage: Will you be …ing?'},
+   {s:'This time next week they ___ to Australia.',v:'fly',a:['will be flying'],h:'this time next week'},
+   {s:'I ___ tomorrow – it\'s my day off.',v:'not / work',a:["won't be working"],h:'won\'t be + -ing'},
+   {s:'In two hours she ___ her exam.',v:'write',a:['will be writing'],h:'write → writing'},
+   {s:'At midnight the children ___.',v:'sleep',a:['will be sleeping'],h:'Zeitpunkt in der Zukunft → will be sleeping'},
+   {s:'All day tomorrow I ___ for my test.',v:'study',a:['will be studying'],h:'all day tomorrow → Verlauf'},
+   {s:'Next Monday at 9, Tom ___ in his new classroom.',v:'sit',a:['will be sitting'],h:'sit → sitting'},
+   {s:'When you arrive, I ___ for you at the station.',v:'wait',a:['will be waiting'],h:'läuft gerade, wenn du ankommst'},
+   {s:'This time next year we ___ in our new house.',v:'live',a:['will be living'],h:'this time next year'}],
+  mc:[
+   {q:'This time tomorrow I ___ to Rome.',o:['will fly','will be flying','am fly','fly'],c:1,x:'Genau zu diesem Zeitpunkt läuft es → will be flying.'},
+   {q:'Das Future Progressive wird gebildet mit …',o:['will + Grundform','will be + -ing','will have + 3. Form','am going to'],c:1,x:'will be + Verb mit -ing.'},
+   {q:'At 10 pm we will be ___.',o:['sleep','slept','sleeping','sleeps'],c:2,x:'will be + -ing.'},
+   {q:'___ you be working tomorrow afternoon?',o:['Are','Will','Do','Have'],c:1,x:'Will you be …ing?'},
+   {q:'Welches Signalwort passt zum Future Progressive?',o:['yesterday','this time tomorrow','ago','already'],c:1,x:'this time tomorrow = morgen um diese Zeit.'},
+   {q:'Don\'t phone at 8. I ___ my favourite show.',o:['will watch','will be watching','watched','have watched'],c:1,x:'Um 8 läuft es gerade → will be watching.'},
+   {q:'I ___ be working tomorrow, so we can meet.',o:["won't","don't","am not","haven't"],c:0,x:'won\'t be + -ing.'},
+   {q:'„Morgen um diese Zeit sitze ich im Flugzeug.“',o:['Tomorrow this time I sit in the plane.','This time tomorrow I will be sitting on the plane.','This time tomorrow I sat on the plane.','This time tomorrow I have sat on the plane.'],c:1,x:'Zeitpunkt in der Zukunft + Verlauf → will be sitting.'}]},
+{ id:'future-perfect', name:'Future II (Future Perfect)', de:'vollendete Zukunft (Futur II)', color:'#d946ef', short:'bis dahin fertig',
+  use:['Etwas wird <b>bis zu einem Zeitpunkt in der Zukunft abgeschlossen</b> sein','Oft mit <b>by</b>: by tomorrow, by 2030, by the time …','Vermutung über etwas, das schon passiert ist: <i>He will have arrived by now.</i>'],
+  form:[['Bildung','<b>will have</b> + <b>3. Form</b>'],['bejaht','By Friday I <b>will have finished</b> the project.'],['verneint','We <b>won\'t have finished</b> by 6.'],['Frage','<b>Will</b> you <b>have finished</b> by tomorrow?']],
+  rules:['<b>will have</b> für alle Personen – nie <i>will has</i>!','3. Form wie beim Present Perfect (finished, gone, written …) – Tabelle unten','Signal: <b>by</b> + Zeitpunkt in der Zukunft (by Monday, by the end of the year, by the time …)','Auf Deutsch: „wird … gemacht haben“ (Futur II)'],
+  irr3:true, signal:['by tomorrow','by Friday','by 2030','by the end of …','by then','by now'],
+  merk:'<b>Future II = bis zu einem Zeitpunkt in der Zukunft ist es fertig.</b> Signalwort: <b>by</b>.',
+  tip:'<b>Merkbild:</b> 🏁 Die Ziellinie in der Zukunft: Wenn du dort ankommst, ist die Sache schon erledigt.',
+  gaps:[
+   {s:'By Friday I ___ the project.',v:'finish',a:['will have finished'],h:'by Friday → will have + 3. Form'},
+   {s:'By 2030 they ___ a new school.',v:'build',a:['will have built'],h:'build – built – built'},
+   {s:'By the time you come, I ___ my room.',v:'clean',a:['will have cleaned'],h:'by the time → will have + 3. Form'},
+   {s:'We ___ by 6 o\'clock.',v:'not / finish',a:["won't have finished"],h:'won\'t have + 3. Form'},
+   {s:'___ you have read the book by Monday?',v:'will',a:['Will'],h:'Frage: Will you have …?'},
+   {s:'By the end of the year she ___ 500 euros.',v:'save',a:['will have saved'],h:'save → saved'},
+   {s:'By tomorrow the snow ___.',v:'melt',a:['will have melted'],h:'by tomorrow → Future II'},
+   {s:'By the time we get there, the film ___.',v:'start',a:['will have started'],h:'by the time → will have started'},
+   {s:'I ___ all my homework by 8 pm.',v:'do',a:['will have done'],h:'do – did – done'},
+   {s:'By next summer I ___ my driving test.',v:'pass',a:['will have passed'],h:'by next summer → will have passed'},
+   {s:'He ___ home by now.',v:'arrive',a:['will have arrived'],h:'Vermutung mit by now → will have arrived'},
+   {s:'By the end of the trip we ___ ten countries.',v:'visit',a:['will have visited'],h:'by the end of → will have + 3. Form'}],
+  mc:[
+   {q:'By Friday I ___ the book.',o:['will finish','will have finished','have finished','finished'],c:1,x:'by + Zeitpunkt in der Zukunft, fertig → will have finished.'},
+   {q:'Das Future II wird gebildet mit …',o:['will + Grundform','will be + -ing','will have + 3. Form','had + 3. Form'],c:2,x:'will have + 3. Form.'},
+   {q:'She will ___ gone by the time you arrive.',o:['has','have','had','be'],c:1,x:'Nach will immer have – nie has!'},
+   {q:'Welches Signalwort passt zum Future II?',o:['yesterday','now','by tomorrow','every day'],c:2,x:'by tomorrow = bis morgen.'},
+   {q:'By 2030 scientists will have ___ a cure.',o:['find','found','finding','founded'],c:1,x:'find – found – found.'},
+   {q:'„Bis Montag werde ich es gelesen haben.“',o:['By Monday I will read it.','By Monday I will have read it.','Until Monday I read it.','By Monday I have read it.'],c:1,x:'Futur II = will have + 3. Form.'},
+   {q:'We ___ finished by 6, sorry.',o:["won't have","don't have","haven't","won't"],c:0,x:'verneint: won\'t have + 3. Form.'},
+   {q:'Welcher Satz ist richtig?',o:['By next week he will has left.','By next week he will have left.','By next week he will have leave.','By next week he has left.'],c:1,x:'will have + 3. Form: left.'},
+   {q:'Future I oder Future II? „I will call you tomorrow.“',o:['Future I','Future II'],c:0,x:'will + Grundform = Future I. Future II wäre: I will have called.'},
+   {q:'By the time you wake up, I ___ to work.',o:['will have gone','will go','went','am going'],c:0,x:'by the time → bis dahin erledigt.'}]},
+{ id:'future-perfect-progressive', name:'Future Perfect Progressive', de:'Verlaufsform des Futur II', color:'#a855f7', short:'läuft bis dahin schon eine Weile',
+  use:['Etwas wird <b>bis zu einem Zeitpunkt in der Zukunft schon eine Weile laufen</b>','Die <b>Dauer</b> bis zu diesem Zeitpunkt ist wichtig: <i>By June I will have been living here for ten years.</i>','Im Alltag selten – aber gut zu verstehen'],
+  form:[['Bildung','<b>will have been</b> + Verb + <b>-ing</b>'],['bejaht','By 6 pm I <b>will have been working</b> for ten hours.'],['verneint','She <b>won\'t have been waiting</b> long.'],['Frage','How long <b>will</b> you <b>have been studying</b> by then?']],
+  rules:['<b>will have been</b> für alle Personen','meist mit <b>by …</b> und <b>for …</b> zusammen','Unterschied zum Future II: hier zählt die <b>Dauer</b>, dort das <b>Ergebnis</b>'],
+  signal:['by … for','How long will … have been …?'],
+  merk:'<b>Future Perfect Progressive = bis zu einem Zeitpunkt in der Zukunft läuft es schon eine Weile.</b> by … + for …',
+  tip:'<b>Merkbild:</b> 🏃 Ein Marathonläufer: Wenn er am Ziel ankommt, ist er schon stundenlang gelaufen.',
+  gaps:[
+   {s:'By 6 pm I ___ for ten hours.',v:'work',a:['will have been working'],h:'by … for → will have been + -ing'},
+   {s:'By June we ___ here for ten years.',v:'live',a:['will have been living'],h:'Dauer bis zu einem Zeitpunkt in der Zukunft'},
+   {s:'By the time you arrive, I ___ for an hour.',v:'wait',a:['will have been waiting'],h:'by the time … for'},
+   {s:'Next year she ___ for 20 years.',v:'teach',a:['will have been teaching'],h:'will have been teaching'},
+   {s:'By midnight they ___ for 12 hours.',v:'drive',a:['will have been driving'],h:'drive → driving'},
+   {s:'By the end of the course we ___ English for three years.',v:'study',a:['will have been studying'],h:'by … for → will have been + -ing'},
+   {s:'In ten minutes the baby ___ for two hours.',v:'sleep',a:['will have been sleeping'],h:'Dauer bis zu einem Zeitpunkt'},
+   {s:'By Christmas I ___ the guitar for a year.',v:'play',a:['will have been playing'],h:'by Christmas … for a year'}],
+  mc:[
+   {q:'By 8 pm I ___ for 5 hours.',o:['will have been studying','will study','will be study','have been studying'],c:0,x:'by … for (Dauer) → will have been + -ing.'},
+   {q:'Das Future Perfect Progressive wird gebildet mit …',o:['will be + -ing','will have + 3. Form','will have been + -ing','had been + -ing'],c:2,x:'will have been + Verb mit -ing.'},
+   {q:'By June she will have been ___ here for a year.',o:['work','worked','working','works'],c:2,x:'will have been + -ing.'},
+   {q:'Welche Zeitform betont die DAUER bis zu einem Zeitpunkt in der Zukunft?',o:['Future I','Future II','Future Perfect Progressive','Future Progressive'],c:2,x:'Dauer bis dahin → Future Perfect Progressive.'},
+   {q:'By next week we ___ been travelling for a month.',o:['will have','will','have','had'],c:0,x:'will have been + -ing.'},
+   {q:'„Um Mitternacht werden wir 10 Stunden gefahren sein.“',o:['At midnight we will drive 10 hours.','By midnight we will have been driving for 10 hours.','By midnight we have driven 10 hours.','At midnight we are driving for 10 hours.'],c:1,x:'by … for → will have been driving.'},
+   {q:'Future II oder Future Perfect Progressive? „By 6 I will have written three emails.“',o:['Future II','Future Perfect Progressive'],c:0,x:'Ergebnis (drei E-Mails) → Future II.'}]}
+);
+
+[ // Beispiele mit Markierung
+ [['I [have been wait{ing}] for an hour.','Ich warte schon seit einer Stunde.'],['She [has been learn{ing}] English for three years.','Sie lernt seit drei Jahren Englisch.'],['It [has been rain{ing}] all day.','Es regnet schon den ganzen Tag.'],['How long [have] you [been liv{ing}] here?','Wie lange wohnst du schon hier?'],["You're wet! [Have] you [been swimm{ing}]?",'Du bist nass! Warst du schwimmen?'],["We [haven't been sleep{ing}] well lately.",'Wir schlafen in letzter Zeit nicht gut.']],
+ [['When we arrived, the film [had] already [start{ed}].','Als wir ankamen, hatte der Film schon angefangen.'],["She was hungry because she [hadn't eaten] all day.",'Sie hatte Hunger, weil sie den ganzen Tag nichts gegessen hatte.'],['After he [had finish{ed}] his homework, he went out.','Nachdem er seine Hausaufgaben gemacht hatte, ging er raus.'],['I [had never seen] the sea before I went to Italy.','Ich hatte nie das Meer gesehen, bevor ich nach Italien fuhr.'],['By the time the police came, the thief [had escap{ed}].','Als die Polizei kam, war der Dieb schon entkommen.'],['[Had] you [met] him before the party?','Hattest du ihn vor der Party schon getroffen?']],
+ [['I [had been wait{ing}] for an hour when the bus finally came.','Ich hatte schon eine Stunde gewartet, als der Bus endlich kam.'],['She was tired because she [had been work{ing}] all day.','Sie war müde, weil sie den ganzen Tag gearbeitet hatte.'],['They [had been play{ing}] for 20 minutes when it started to rain.','Sie spielten schon 20 Minuten, als es zu regnen anfing.'],['How long [had] you [been learn{ing}] English before you moved to London?','Wie lange hattest du Englisch gelernt, bevor du nach London zogst?'],['The streets were wet. It [had been rain{ing}].','Die Straßen waren nass. Es hatte geregnet.'],["He failed the test because he [hadn't been listen{ing}] in class.",'Er fiel durch den Test, weil er im Unterricht nicht zugehört hatte.']],
+ [['This time tomorrow I [will be ly{ing}] on the beach.','Morgen um diese Zeit liege ich am Strand.'],["At 8 o'clock tonight we [will be watch{ing}] the match.",'Heute Abend um 8 Uhr schauen wir gerade das Spiel.'],["Don't call at 7 – we [will be hav{ing}] dinner.",'Ruf nicht um 7 an – da essen wir gerade.'],['[Will] you [be us{ing}] the car tonight?','Brauchst du heute Abend das Auto?'],['This time next week they [will be fly{ing}] to Australia.','Nächste Woche um diese Zeit fliegen sie nach Australien.'],["I [won't be work{ing}] tomorrow – it's my day off.",'Morgen arbeite ich nicht – ich habe frei.']],
+ [['By Friday I [will have finish{ed}] the project.','Bis Freitag werde ich das Projekt fertig haben.'],['By 2030 they [will have built] a new school.','Bis 2030 werden sie eine neue Schule gebaut haben.'],["Don't worry, I [will have clean{ed}] my room by the time you come.",'Keine Sorge, bis du kommst, habe ich mein Zimmer aufgeräumt.'],["We [won't have finish{ed}] by 6 o'clock.",'Bis 6 Uhr werden wir nicht fertig sein.'],['[Will] you [have read] the book by Monday?','Wirst du das Buch bis Montag gelesen haben?'],['By the end of the year she [will have sav{ed}] 500 euros.','Bis Ende des Jahres wird sie 500 Euro gespart haben.']],
+ [['By 6 pm I [will have been work{ing}] for ten hours.','Um 18 Uhr werde ich zehn Stunden gearbeitet haben.'],['By June we [will have been liv{ing}] here for ten years.','Im Juni wohnen wir dann seit zehn Jahren hier.'],['By the time you arrive, I [will have been wait{ing}] for an hour.','Wenn du ankommst, werde ich schon eine Stunde gewartet haben.'],['Next year she [will have been teach{ing}] for 20 years.','Nächstes Jahr unterrichtet sie seit 20 Jahren.'],['How long [will] you [have been learn{ing}] English by the end of school?','Wie lange wirst du bis zum Schulende Englisch gelernt haben?'],['By midnight they [will have been driv{ing}] for 12 hours.','Um Mitternacht werden sie 12 Stunden gefahren sein.']]
+].forEach((ex,k)=>{ T[7+k].examples = ex; });
+
+META.push(
+ {icon:'⏱️', fx:[['have / has','h'],['been','h'],['Verb','v'],['-ing','e']], memo:'Die Stoppuhr läuft schon eine Weile – bis jetzt', q:'Läuft es schon eine Weile bis jetzt? Wie lange schon?'},
+ {icon:'⏮️', fx:[['had','h'],['3. Form','e']], memo:'Zurückspulen: noch früher als die andere Vergangenheit', q:'Passierte es VOR etwas anderem in der Vergangenheit?'},
+ {icon:'🕰️', fx:[['had','h'],['been','h'],['Verb','v'],['-ing','e']], memo:'Die alte Uhr lief schon lange, als etwas passierte', q:'Lief es schon eine Weile, bevor etwas anderes in der Vergangenheit passierte?'},
+ {icon:'🎬', fx:[['will','h'],['be','h'],['Verb','v'],['-ing','e']], memo:'Film vorspulen: zu diesem Zeitpunkt läuft es gerade', q:'Läuft es zu einem bestimmten Zeitpunkt in der Zukunft GERADE?'},
+ {icon:'🏁', fx:[['will','h'],['have','h'],['3. Form','e']], memo:'Die Ziellinie: bis dahin ist es fertig', q:'Ist es BIS zu einem Zeitpunkt in der Zukunft FERTIG?'},
+ {icon:'🏃', fx:[['will','h'],['have been','h'],['Verb','v'],['-ing','e']], memo:'Der Marathonläufer: bis dahin läuft er schon stundenlang', q:'Läuft es bis zu einem Zeitpunkt in der Zukunft schon eine Weile?'}
+);
+SIDE.length = 0; SIDE.push(0,1,6,7, 2,3,8,9, 4,5,10,11,12);
+TL_ORDER.length = 0; TL_ORDER.push(8,9,2,3,6,7,0,1,5,4,10,11,12);
+const BASIC = [0,1,2,3,6,4,5];
+const GROUPS = [['Gegenwart',[0,1,6,7]],['Vergangenheit',[2,3,8,9]],['Zukunft',[4,5,10,11,12]]];
+const groupOf = i => GROUPS.find(g=>g[1].includes(i))[1];
+
+WHICH.push(
+ ['I have been waiting for an hour.',7],['It has been raining all day.',7],['How long have you been learning English?',7],['She has been working here since 2019.',7],["You're wet – have you been swimming?",7],
+ ['When we arrived, the film had already started.',8],["She was hungry because she hadn't eaten.",8],['After he had finished his homework, he went out.',8],['I had never seen the sea before that trip.',8],['By the time the police came, the thief had escaped.',8],
+ ['I had been waiting for an hour when the bus came.',9],['She was tired because she had been working all day.',9],['The streets were wet – it had been raining.',9],['They had been playing for ten minutes when it started to rain.',9],
+ ['This time tomorrow I will be lying on the beach.',10],["Don't call at 7 – we will be having dinner.",10],['Will you be using the car tonight?',10],['At 10 pm I will be sleeping.',10],
+ ['By Friday I will have finished the project.',11],['By 2030 they will have built a new school.',11],['Will you have read the book by Monday?',11],["We won't have finished by 6 o'clock.",11],
+ ['By June we will have been living here for ten years.',12],['By 6 pm I will have been working for ten hours.',12],['By midnight they will have been driving for 12 hours.',12]
+);
+const NEW_SHORT = [
+ {w:'wait / one hour',de:'Ich warte schon seit einer Stunde.',t:7,a:['I have been waiting for one hour.','I have been waiting for an hour.']},
+ {w:'rain / all day',de:'Es regnet schon den ganzen Tag.',t:7,a:['It has been raining all day.']},
+ {w:'how long / learn / English',de:'Wie lange lernst du schon Englisch?',t:7,a:['How long have you been learning English?']},
+ {w:'sister / work / bank / since 2020',de:'Meine Schwester arbeitet seit 2020 bei einer Bank.',t:7,a:['My sister has been working at a bank since 2020.','My sister has been working in a bank since 2020.','My sister has been working for a bank since 2020.']},
+ {w:'wet / swim',de:'Du bist nass! Warst du schwimmen?',t:7,a:["You're wet! Have you been swimming?"]},
+ {w:'train / already / leave / when / arrive',de:'Als wir ankamen, war der Zug schon abgefahren.',t:8,a:['When we arrived, the train had already left.','The train had already left when we arrived.']},
+ {w:'never / see / sea / before',de:'Ich hatte vorher nie das Meer gesehen.',t:8,a:['I had never seen the sea before.']},
+ {w:'after / finish / homework / go out',de:'Nachdem er die Hausaufgaben gemacht hatte, ging er raus.',t:8,a:['After he had finished his homework, he went out.','He went out after he had finished his homework.']},
+ {w:'hungry / not / eat / all day',de:'Sie hatte Hunger, weil sie den ganzen Tag nichts gegessen hatte.',t:8,a:["She was hungry because she hadn't eaten all day."]},
+ {w:'film / start / when / get / cinema',de:'Als wir ins Kino kamen, hatte der Film schon angefangen.',t:8,a:['When we got to the cinema, the film had started.','When we got to the cinema, the film had already started.','The film had already started when we got to the cinema.']},
+ {w:'wait / hour / when / bus / come',de:'Ich hatte schon eine Stunde gewartet, als der Bus kam.',t:9,a:['I had been waiting for an hour when the bus came.']},
+ {w:'tired / work / all day',de:'Sie war müde, weil sie den ganzen Tag gearbeitet hatte.',t:9,a:['She was tired because she had been working all day.']},
+ {w:'streets / wet / rain',de:'Die Straßen waren nass. Es hatte geregnet.',t:9,a:['The streets were wet. It had been raining.','The streets were wet because it had been raining.']},
+ {w:'eyes / red / cry',de:'Ihre Augen waren rot, weil sie geweint hatte.',t:9,a:['Her eyes were red because she had been crying.']},
+ {w:'play / 20 minutes / when / start / rain',de:'Sie spielten schon 20 Minuten, als es zu regnen anfing.',t:9,a:['They had been playing for 20 minutes when it started to rain.','They had been playing for 20 minutes when it started raining.']},
+ {w:'this time tomorrow / lie / beach',de:'Morgen um diese Zeit liege ich am Strand.',t:10,a:['This time tomorrow I will be lying on the beach.','I will be lying on the beach this time tomorrow.']},
+ {w:'8 pm / watch / match',de:'Um 20 Uhr schauen wir gerade das Spiel.',t:10,a:['At 8 pm we will be watching the match.','We will be watching the match at 8 pm.']},
+ {w:'use / car / tonight',de:'Brauchst du heute Abend das Auto?',t:10,a:['Will you be using the car tonight?']},
+ {w:'not / work / tomorrow',de:'Morgen arbeite ich nicht.',t:10,a:["I won't be working tomorrow."]},
+ {w:'this time next week / fly / Australia',de:'Nächste Woche um diese Zeit fliegen wir nach Australien.',t:10,a:['This time next week we will be flying to Australia.','We will be flying to Australia this time next week.']},
+ {w:'by Friday / finish / project',de:'Bis Freitag werde ich das Projekt fertig haben.',t:11,a:['By Friday I will have finished the project.','I will have finished the project by Friday.']},
+ {w:'by 2030 / build / new school',de:'Bis 2030 werden sie eine neue Schule gebaut haben.',t:11,a:['By 2030 they will have built a new school.','They will have built a new school by 2030.']},
+ {w:'by Monday / read / book',de:'Wirst du das Buch bis Montag gelesen haben?',t:11,a:['Will you have read the book by Monday?']},
+ {w:"not / finish / by 6 o'clock",de:'Bis 6 Uhr werden wir nicht fertig sein.',t:11,a:["We won't have finished by 6 o'clock."]},
+ {w:'by the end of the year / save / 500 euros',de:'Bis Ende des Jahres wird sie 500 Euro gespart haben.',t:11,a:['By the end of the year she will have saved 500 euros.','She will have saved 500 euros by the end of the year.']},
+ {w:'by 6 pm / work / ten hours',de:'Um 18 Uhr werde ich zehn Stunden gearbeitet haben.',t:12,a:['By 6 pm I will have been working for ten hours.','I will have been working for ten hours by 6 pm.']},
+ {w:'by June / live / here / ten years',de:'Im Juni wohnen wir seit zehn Jahren hier.',t:12,a:['By June we will have been living here for ten years.']},
+ {w:'by the time / arrive / wait / an hour',de:'Wenn du ankommst, werde ich schon eine Stunde gewartet haben.',t:12,a:['By the time you arrive, I will have been waiting for an hour.']},
+ {w:'next year / teach / 20 years',de:'Nächstes Jahr unterrichtet sie seit 20 Jahren.',t:12,a:['Next year she will have been teaching for 20 years.','By next year she will have been teaching for 20 years.']},
+ {w:'by midnight / drive / 12 hours',de:'Um Mitternacht werden sie 12 Stunden gefahren sein.',t:12,a:['By midnight they will have been driving for 12 hours.']},
+];
+const NEW_LONG = [
+ {w:'brother / play / computer games / since / lunch / so / eyes / red',de:'Mein Bruder spielt seit dem Mittagessen Computerspiele, deshalb sind seine Augen rot.',t:7,a:['My brother has been playing computer games since lunch, so his eyes are red.']},
+ {w:'wait / bus / twenty minutes / still / not / come',de:'Wir warten seit zwanzig Minuten auf den Bus, und er ist immer noch nicht gekommen.',t:7,a:["We have been waiting for the bus for twenty minutes and it still hasn't come."]},
+ {w:'how long / live / Australia / like / it',de:'Wie lange wohnst du schon in Australien, und gefällt es dir?',t:7,a:['How long have you been living in Australia, and do you like it?']},
+ {w:'when / arrive / airport / plane / already / take off',de:'Als wir am Flughafen ankamen, war das Flugzeug schon abgeflogen.',t:8,a:['When we arrived at the airport, the plane had already taken off.','The plane had already taken off when we arrived at the airport.']},
+ {w:'never / see / kangaroo / before / travel / Australia',de:'Ich hatte nie ein Känguru gesehen, bevor ich nach Australien reiste.',t:8,a:['I had never seen a kangaroo before I travelled to Australia.','I had never seen a kangaroo before I traveled to Australia.']},
+ {w:'after / teacher / explain / task / students / start / work',de:'Nachdem der Lehrer die Aufgabe erklärt hatte, fingen die Schüler an zu arbeiten.',t:8,a:['After the teacher had explained the task, the students started to work.','After the teacher had explained the task, the students started working.']},
+ {w:'drive / hours / when / finally / find / hotel',de:'Wir waren schon stundenlang gefahren, als wir endlich das Hotel fanden.',t:9,a:['We had been driving for hours when we finally found the hotel.']},
+ {w:'learn / English / five years / before / move / London',de:'Sie hatte fünf Jahre Englisch gelernt, bevor sie nach London zog.',t:9,a:['She had been learning English for five years before she moved to London.']},
+ {w:'children / dirty / because / play / garden / all afternoon',de:'Die Kinder waren schmutzig, weil sie den ganzen Nachmittag im Garten gespielt hatten.',t:9,a:['The children were dirty because they had been playing in the garden all afternoon.']},
+ {w:'this time next week / sit / plane / fly / Sydney',de:'Nächste Woche um diese Zeit sitze ich im Flugzeug und fliege nach Sydney.',t:10,a:['This time next week I will be sitting on the plane and flying to Sydney.','This time next week I will be sitting on a plane and flying to Sydney.']},
+ {w:"don't / call / 7 o'clock / have / dinner / grandparents",de:'Ruf nicht um 7 Uhr an, da essen wir mit meinen Großeltern zu Abend.',t:10,a:["Don't call at 7 o'clock, we will be having dinner with my grandparents.","Don't call at 7 o'clock because we will be having dinner with my grandparents."]},
+ {w:'all day tomorrow / study / test / so / not / come / party',de:'Morgen lerne ich den ganzen Tag für den Test, deshalb komme ich nicht zur Party.',t:10,a:["All day tomorrow I will be studying for the test, so I won't come to the party.","All day tomorrow I will be studying for the test, so I won't be coming to the party."]},
+ {w:'by the time / parents / come home / clean / whole house',de:'Bis meine Eltern nach Hause kommen, werde ich das ganze Haus geputzt haben.',t:11,a:['By the time my parents come home, I will have cleaned the whole house.']},
+ {w:'by the end of / holiday / visit / five / cities / Australia',de:'Bis zum Ende des Urlaubs werden wir fünf Städte in Australien besucht haben.',t:11,a:['By the end of the holiday we will have visited five cities in Australia.']},
+ {w:'by next summer / save / enough money / buy / new bike',de:'Bis nächsten Sommer werde ich genug Geld gespart haben, um ein neues Fahrrad zu kaufen.',t:11,a:['By next summer I will have saved enough money to buy a new bike.']},
+ {w:'by the end of the year / learn / guitar / two years',de:'Ende des Jahres werde ich seit zwei Jahren Gitarre lernen.',t:12,a:['By the end of the year I will have been learning the guitar for two years.','By the end of the year I will have been learning guitar for two years.']},
+ {w:'by the time / plane / land / fly / more than / 20 hours',de:'Wenn das Flugzeug landet, werden wir mehr als 20 Stunden geflogen sein.',t:12,a:['By the time the plane lands, we will have been flying for more than 20 hours.']},
+ {w:'next month / grandparents / live / village / 50 years',de:'Nächsten Monat leben meine Großeltern seit 50 Jahren in dem Dorf.',t:12,a:['Next month my grandparents will have been living in the village for 50 years.','By next month my grandparents will have been living in the village for 50 years.']},
+];
+NEW_SHORT.forEach(s=>{ s.type='sent'; s.tense=s.t; });
+NEW_LONG.forEach(s=>{ s.type='sent'; s.tense=s.t; s.long=true; });
+SENT_SHORT.push(...NEW_SHORT); SENT_LONG.push(...NEW_LONG); SENT.push(...NEW_SHORT, ...NEW_LONG);
+
+CMP.push(
+ {id:'cmp-past-perfect', title:'Simple Past vs. Past Perfect', a:2, b:8,
+  intro:'Zwei Handlungen in der Vergangenheit: Die <b>spätere</b> steht im Simple Past, die <b>frühere</b> im Past Perfect.',
+  rows:[['The film started at 8.','When we arrived at 8:15, the film had already started.'],['She ate a sandwich at 12.',"She was hungry because she hadn't eaten since breakfast."],['He finished his homework.','He went out after he had finished his homework.']],
+  merk:'<b>Simple Past</b> = das Spätere (dann) 📷<br><b>Past Perfect</b> = das Frühere (vorher) ⏮️', sigA:['when','then','yesterday'], sigB:['before','after','already','by the time']},
+ {id:'cmp-ppp', title:'Present Perfect vs. Present Perfect Progressive', a:6, b:7,
+  intro:'Beide verbinden Vergangenheit und Jetzt. Das <b>Present Perfect</b> fragt: <b>Wie viel? Fertig?</b> – das <b>Present Perfect Progressive</b> fragt: <b>Wie lange?</b>',
+  rows:[['I have read three books.','I have been reading all afternoon.'],['She has written five emails.',"She has been writing emails since 9 o'clock."],['It has stopped raining.','It has been raining all day.']],
+  merk:'<b>Present Perfect</b> = Ergebnis (wie viel, fertig) 🌉<br><b>Present Perfect Progressive</b> = Dauer (wie lange) ⏱️', sigA:['already','just','yet','three times'], sigB:['How long …?','all day','for hours']},
+ {id:'cmp-future2', title:'Future I vs. Future II', a:4, b:11,
+  intro:'<b>Future I</b>: Es <b>wird passieren</b>. <b>Future II</b>: Es <b>wird bis dahin fertig sein</b>.',
+  rows:[['I will finish the project.','By Friday I will have finished the project.'],['They will build a new school.','By 2030 they will have built a new school.'],['I will clean my room.','I will have cleaned my room by the time you come.']],
+  merk:'<b>Future I</b> = will + Grundform 🔮<br><b>Future II</b> = will have + 3. Form – bis dahin erledigt 🏁', sigA:['I think','maybe','tomorrow'], sigB:['by tomorrow','by Friday','by the time']}
+);
+
+/* Signalwörter neu aufbauen: nur eindeutige */
+(function(){ const cnt={}; T.forEach(t=>t.signal.forEach(s=>cnt[s]=(cnt[s]||0)+1));
+  SIGNAL.length=0; T.forEach((t,i)=>t.signal.forEach(s=>{ if(cnt[s]===1 && !SIG_EXCL.includes(s) && !['since','for hours','until','before','after'].includes(s)) SIGNAL.push(whichItem('Signalwort „'+s+'“ – welche Zeitform passt?', i, {})); })); })();
+
+/* Zeitform-Erkennung für freie Sätze: alle Zeitformen */
+const FILL = /^(not|i|you|he|she|it|we|they|ever|never|just|already|always|still|only|probably|recently|also|really|finally|all)$/;
+function nxt(w,i){ let j=i+1; while(j<w.length && FILL.test(w[j])) j++; return j; }
+const isPart = x => !!x && (PPSET.has(x) || (x.length>3 && x.endsWith('ed') && !NOT_PAST.has(x)));
+const isIng = x => !!x && x.length>4 && x.endsWith('ing');
+const _tf2 = tenseFlags;
+tenseFlags = function(s){
+  const f=_tf2(s), w=s.split(' ');
+  f.ppp=f.pastPerf=f.pastPerfProg=f.futProg=f.futPerf=f.futPerfProg=false;
+  for(let i=0;i<w.length;i++){
+    const j=nxt(w,i), k=nxt(w,j);
+    if((w[i]==='have'||w[i]==='has') && w[j]==='been' && isIng(w[k]) && w[i-1]!=='will' && !(w[i-2]==='will' && FILL.test(w[i-1]))) f.ppp=true;
+    if(w[i]==='had'){ if(w[j]==='been' && isIng(w[k])) f.pastPerfProg=true; else if(isPart(w[j])) f.pastPerf=true; }
+    if(w[i]==='will'){
+      if(w[j]==='be' && isIng(w[k])) f.futProg=true;
+      if(w[j]==='have'){ if(w[k]==='been' && isIng(w[nxt(w,k)])) f.futPerfProg=true; else if(isPart(w[k])) f.futPerf=true; }
+    }
+  }
+  return f;
+};
+tenseOk = function(t, f){
+  const adv = f.ppp||f.pastPerf||f.pastPerfProg||f.futProg||f.futPerf||f.futPerfProg;
+  return [ !f.will && !f.goingTo && !f.prog && !f.pastProg && !f.past && !f.perfect && !adv,
+    f.prog, f.past && !f.will && !f.goingTo && !f.perfect && !adv, f.pastProg,
+    f.will && !f.futProg && !f.futPerf && !f.futPerfProg, f.goingTo,
+    f.perfect && !f.futPerf && !f.futPerfProg,
+    f.ppp, f.pastPerf, f.pastPerfProg, f.futProg, f.futPerf, f.futPerfProg ][t];
+};
+ERR.unshift(
+  [/\bwill( not)? has\b/, 'Nach will steht have – nie has.'],
+  [s=>{ const w=s.split(' '); for(let i=0;i<w.length;i++){ if(w[i]==='had'||(w[i]==='have'&&w[i-1]==='will')){ const j=nxt(w,i); if(PAST_ONLY.has(w[j])) return true; } } return false; }, 'had / will have + 3. Form (z. B. gone, seen – nicht went, saw)']
+);
+
 const POOL_SIZE = T.reduce((s,t)=>s+t.gaps.length+t.mc.length,0) + WHICH.length + SENT.length + SIGNAL.length;
 
 /* Lernspeicher je Aufgabe: falsch beantwortete und ungesehene Aufgaben kommen bevorzugt */
 let SEEN = {};
 try{ SEEN = JSON.parse(localStorage.getItem('tt-seen')||'{}')||{}; }catch(e){ SEEN={}; }
-const qkey = q => q.say || q.s || (q.w ? q.w+'|'+q.de : q.q + '|' + q.o.join('|'));
+const qkey = q => q.say || q.s || (q.w ? q.w+'|'+q.de : q.which ? 'W|'+q.q : q.q + '|' + q.o.join('|'));
 function markQ(q, ok){ const k=qkey(q), r=SEEN[k]||(SEEN[k]={n:0,w:0}); r.n++; r.w = ok?0:1; try{ localStorage.setItem('tt-seen', JSON.stringify(SEEN)); }catch(e){} }
 function pickSmart(list, n){
   const prio = q => { const r=SEEN[qkey(q)]; return !r ? 1 : r.w ? 0 : 2 + r.n; };
@@ -1154,7 +1477,7 @@ function pickSmart(list, n){
 }
 
 /* Häufigkeit (grobe Orientierung für Schulenglisch) */
-const FREQ = [[0,95],[2,85],[4,55],[6,50],[1,45],[5,35],[3,20]];
+const FREQ = [[0,95],[2,85],[4,55],[6,50],[1,45],[5,35],[8,30],[3,20],[7,20],[10,10],[11,8],[9,6],[12,3]];
 
 /* =====================================================================
    SPEICHER (nur im eigenen Browser, optional)
@@ -1206,6 +1529,12 @@ function timeline(i){
     case 3: g+=`<rect x="35" y="39" width="90" height="10" rx="5" fill="${c}" opacity=".55"/>`+`<path d="M85 14 l-6 14 h8 l-6 14" stroke="var(--text)" stroke-width="2" fill="none" stroke-linejoin="round"/>`+`<text x="80" y="74" class="l" text-anchor="middle">lief gerade · when …</text>`; break;
     case 4: g+=`<line x1="${now}" y1="44" x2="245" y2="44" stroke="${c}" stroke-width="2" stroke-dasharray="4 4"/>`+dot(250,7)+`<text x="250" y="74" class="l" text-anchor="middle">vermutlich</text>`; break;
     case 5: g+=`<line x1="${now}" y1="44" x2="242" y2="44" stroke="${c}" stroke-width="3"/>`+dot(250,7)+`<text x="250" y="74" class="l" text-anchor="middle">geplant / absehbar</text>`; break;
+    case 7: g+=`<rect x="70" y="39" width="${now-74}" height="10" rx="5" fill="${c}" opacity=".6"/><path d="M${now-4} 44 l-9 -6 v12z" fill="${c}"/>`+`<text x="110" y="74" class="l" text-anchor="middle">läuft schon – bis jetzt</text>`; break;
+    case 8: g+=dot(45,6)+`<circle cx="110" cy="44" r="6" fill="#9aa0aa"/><path d="M53 44 H100" stroke="${c}" stroke-width="2" stroke-dasharray="3 3"/>`+`<text x="45" y="74" class="l" text-anchor="middle">vorher</text><text x="110" y="74" class="l" text-anchor="middle">dann</text>`; break;
+    case 9: g+=`<rect x="25" y="39" width="85" height="10" rx="5" fill="${c}" opacity=".6"/><circle cx="110" cy="44" r="6" fill="#9aa0aa"/>`+`<text x="70" y="74" class="l" text-anchor="middle">lief schon … bis dann</text>`; break;
+    case 10: g+=`<rect x="205" y="39" width="70" height="10" rx="5" fill="${c}" opacity=".6"/><line x1="240" y1="30" x2="240" y2="58" stroke="var(--text)" stroke-width="2"/>`+`<text x="240" y="74" class="l" text-anchor="middle">läuft dann gerade</text>`; break;
+    case 11: g+=dot(220,6)+`<circle cx="278" cy="44" r="6" fill="#9aa0aa"/><text x="278" y="32" text-anchor="middle" font-size="11">🏁</text>`+`<text x="250" y="74" class="l" text-anchor="middle">fertig bis …</text>`; break;
+    case 12: g+=`<rect x="190" y="39" width="88" height="10" rx="5" fill="${c}" opacity=".6"/><circle cx="278" cy="44" r="6" fill="#9aa0aa"/>`+`<text x="235" y="74" class="l" text-anchor="middle">läuft schon … bis dann</text>`; break;
     case 6: g+=dot(60,6)+`<path d="M60 44 Q110 14 ${now-4} 44" stroke="${c}" stroke-width="3" fill="none"/><path d="M${now-4} 44 l-10 -3 l6 -7z" fill="${c}"/>`+`<text x="105" y="74" class="l" text-anchor="middle">passiert → zählt jetzt</text>`; break;
   }
   return `<svg viewBox="0 0 320 84" width="320" height="84" style="max-width:100%;display:block">
@@ -1230,7 +1559,7 @@ function renderSidebar(){
   let h = `<div class="sec">Allgemein</div>` + n('start','<span class="ico">⌂</span>','Übersicht','Alle Zeitformen auf einen Blick');
   h += `<div class="sec">Zeitformen</div>`;
   h = h.replace('</button>', '</button>'+n('merkhilfe','<span class="ico">🧠</span>','Merkhilfe & Zeitstrahl','Alle Zeitformen als Bild'));
-  SIDE.forEach(i=>{ const t=T[i], p=pct(t.id); h += n(t.id,`<span class="dot" style="background:${t.color}"></span>`,META[i].icon+' '+t.name,t.short, p!==null?`<span class="pct">${p}%</span>`:''); });
+  GROUPS.forEach(([gname,list])=>{ h += `<div class="sec" style="margin-top:10px;font-size:10px;opacity:.8">· ${gname}</div>`; list.forEach(i=>{ const t=T[i], p=pct(t.id); h += n(t.id,`<span class="dot" style="background:${t.color}"></span>`,META[i].icon+' '+t.name,t.short, p!==null?`<span class="pct">${p}%</span>`:''); }); });
   h += `<div class="sec">Vergleiche</div>`;
   CMP.forEach(c=> h += n(c.id,'<span class="ico">⇄</span>',c.title.replace(' vs. ',' ↔ '),''));
   h += `<div class="sec">Training</div>`;
@@ -1264,7 +1593,7 @@ function render(){
 function renderStart(){
   const ns = nextStep(), nw = wrongItems().length;
   let h = `<div class="head"><div class="tt"><h2>Englische Zeitformen üben</h2>
-    <div class="de">Sieben Zeitformen mit Erklärung, Bildern, Beispielen und Übungen. Aufgabenpool: <b>${POOL_SIZE} Aufgaben</b>.</div></div></div>
+    <div class="de">Alle ${T.length} englischen Zeitformen mit Erklärung, Bildern, Beispielen und Übungen – <b>Grundlagen</b> zuerst, dann <b>Aufbau</b>. Aufgabenpool: <b>${POOL_SIZE} Aufgaben</b>.</div></div></div>
     <div class="panel next"><h3 class="plain">👉 Dein nächster Schritt</h3>
       <p style="margin:0 0 10px">${META[ns.i].icon} <b style="color:${T[ns.i].color}">${T[ns.i].name}</b> – ${ns.why}</p>
       <div class="modes" style="margin:0"><button class="btn primary" onclick="go('${T[ns.i].id}','test')">Kurztest starten</button>
@@ -1275,7 +1604,7 @@ function renderStart(){
     <div class="grid">`;
   SIDE.forEach(i=>{ const t=T[i], p=pct(t.id);
     h += `<button class="card" onclick="go('${t.id}','erklaerung')">
-      <span class="nm" style="color:${t.color}">${META[i].icon} ${t.name}</span>
+      <span class="nm" style="color:${t.color}">${META[i].icon} ${t.name}</span><span class="ds" style="font-size:11.5px">${BASIC.includes(i)?'Grundlagen':'Aufbau'}</span>
       <span class="ds">${t.de} – <i>${t.short}</i></span>
       <span style="margin-top:4px">${fxHtml(i)}</span>
       <span class="bar"><i style="width:${p||0}%;background:${t.color}"></i></span>
@@ -1305,6 +1634,7 @@ function renderTense(i){
   let h = `<div class="head"><div class="tt"><h2 style="color:${t.color}"><span class="ticon">${META[i].icon}</span>${t.name}</h2>
       <div class="de">${t.de} · ${META[i].memo}</div>
       <span class="badge" style="background:${t.color}22;color:${t.color}">${t.short}</span>
+      <span class="badge" style="background:var(--panel2);color:var(--muted);margin-left:6px">${BASIC.includes(i)?'Grundlagen':'Aufbau'}</span>
       <div style="margin-top:12px">${fxHtml(i,true)}</div>
       <div class="kq" style="margin-top:10px">❓ Frag dich: <b>${META[i].q}</b></div></div>
       <div class="timeline">${timeline(i)}</div></div>
@@ -1381,7 +1711,8 @@ function startCmpQuiz(ci){
 /* ---------- Testsammlungen ---------- */
 function buildMix(){
   let all=[];
-  T.forEach((t,i)=>{ all.push(...pickSmart(t.gaps.map(g=>({type:'gap',tense:i,...g})),2)); all.push(...pickSmart(t.mc.map(q=>({type:'mc',tense:i,...q})),1)); });
+  T.forEach((t,i)=>{ all.push(...pickSmart(t.gaps.map(g=>({type:'gap',tense:i,...g})),1)); });
+  shuffle(SIDE).slice(0,5).forEach(i=>all.push(...pickSmart(T[i].mc.map(q=>({type:'mc',tense:i,...q})),1)));
   all.push(...pickSmart(SENT_LONG,3).map(prepSent), ...pickSmart(SIGNAL,2));
   return shuffle(all).concat(buildWhich().slice(0,3));
 }
@@ -1561,7 +1892,7 @@ function retry(){
 /* =====================================================================
    PROBEN-MODUS – alle Zeitformen gemischt, Auswertung erst am Ende
    ===================================================================== */
-let PCFG = {n:20, min:0, typ:'mix', tenses:[0,1,2,3,4,5,6]};
+let PCFG = {n:20, min:0, typ:'mix', tenses:[0,1,2,3,4,5,6,7,8,9,10,11,12]};
 function togTense(i){ const s=PCFG.tenses; const k=s.indexOf(i); if(k>=0){ if(s.length>1) s.splice(k,1); } else s.push(i); renderProbeSetup(); }
 let P = null;
 function stopTimer(){ if(P && P.timer){ clearInterval(P.timer); P.timer=null; } }
@@ -1576,11 +1907,11 @@ function renderProbeSetup(){
     <div class="panel"><h3>Art der Probe</h3><div class="seg">
         <button class="btn ${PCFG.typ==='mix'?'on':''}" onclick="PCFG.typ='mix';renderProbeSetup()">Gemischt – alle Aufgabentypen</button>
         <button class="btn ${PCFG.typ==='saetze'?'on':''}" onclick="PCFG.typ='saetze';renderProbeSetup()">✍ Nur Sätze bilden</button></div>
-      <p class="muted" style="margin:10px 0 0;font-size:13.5px">${PCFG.typ==='saetze'?`Aus Stichwörtern ganze englische Sätze schreiben – ${SENT.length} Satzaufgaben (${SENT_LONG.length} lange, ${SENT_SHORT.length} kurze) in allen sieben Zeitformen.`:`Lückentext, Multiple Choice, „Welche Zeitform?“ und Sätze bilden aus einem Pool von ${POOL_SIZE} Aufgaben.`}</p></div>
+      <p class="muted" style="margin:10px 0 0;font-size:13.5px">${PCFG.typ==='saetze'?`Aus Stichwörtern ganze englische Sätze schreiben – ${SENT.length} Satzaufgaben (${SENT_LONG.length} lange, ${SENT_SHORT.length} kurze) in allen ${T.length} Zeitformen.`:`Lückentext, Multiple Choice, „Welche Zeitform?“ und Sätze bilden aus einem Pool von ${POOL_SIZE} Aufgaben.`}</p></div>
     ${PCFG.typ==='saetze'?`<div class="panel"><h3>Satzlänge</h3>${lenSeg('renderProbeSetup()')}
       <p class="muted" style="margin:10px 0 0;font-size:13.5px">Bei etwa jeder dritten Aufgabe fehlt der deutsche Satz – dann bildest du einen eigenen Satz in der angegebenen Zeitform.</p></div>`:''}
     <div class="panel"><h3>Welche Zeitformen?</h3><div class="seg">${SIDE.map(i=>`<button class="btn ${PCFG.tenses.includes(i)?'on':''}" style="${PCFG.tenses.includes(i)?`border-color:${T[i].color}`:''}" onclick="togTense(${i})">${PCFG.tenses.includes(i)?'☑':'☐'} ${META[i].icon} ${T[i].name}</button>`).join('')}</div>
-      <div class="actions" style="margin-top:10px"><button class="btn" onclick="PCFG.tenses=[0,1,2,3,4,5,6];renderProbeSetup()">Alle auswählen</button></div>
+      <div class="actions" style="margin-top:10px"><button class="btn" onclick="PCFG.tenses=SIDE.slice();renderProbeSetup()">Alle ${T.length}</button><button class="btn" onclick="PCFG.tenses=BASIC.slice();renderProbeSetup()">Nur Grundlagen (${BASIC.length})</button><button class="btn" onclick="PCFG.tenses=SIDE.filter(i=>!BASIC.includes(i));renderProbeSetup()">Nur Aufbau (${T.length-BASIC.length})</button></div>
       <p class="muted" style="margin:6px 0 0;font-size:13.5px">Tipp: Erst eine oder zwei Zeitformen allein testen, dann alle zusammen.</p></div>
     <div class="panel"><h3>Anzahl der Aufgaben</h3>${seg('n',PCFG.typ==='saetze'?[10,15,20,30]:[12,20,30,40],v=>v+' Aufgaben')}</div>
     <div class="panel"><h3>Zeitlimit</h3>${seg('min',[0,10,15,20],v=>v?v+' Minuten':'ohne Zeitlimit')}
@@ -1721,17 +2052,23 @@ function showProbeResult(){
    GROSSER ZEITSTRAHL – alle Zeitformen von der Vergangenheit in die Zukunft
    ===================================================================== */
 function bigTimeline(){
-  const W=1000, L=250, X0=270, X1=985, NOW=630, RH=62, TOP=46, H=TOP+RH*TL_ORDER.length+34;
-  let g = `<rect x="${X0}" y="${TOP-6}" width="${NOW-X0}" height="${RH*7+6}" fill="#f0a33a" opacity=".05"/>
-    <rect x="${NOW}" y="${TOP-6}" width="${X1-NOW}" height="${RH*7+6}" fill="#a78bfa" opacity=".05"/>
+  const W=1000, L=250, X0=290, X1=985, NOW=640, RH=50, TOP=46, N=TL_ORDER.length, H=TOP+RH*N+34;
+  let g = `<rect x="${X0}" y="${TOP-6}" width="${NOW-X0}" height="${RH*N+6}" fill="#f0a33a" opacity=".05"/>
+    <rect x="${NOW}" y="${TOP-6}" width="${X1-NOW}" height="${RH*N+6}" fill="#a78bfa" opacity=".05"/>
     <text x="${(X0+NOW)/2}" y="24" class="tl-h" text-anchor="middle">◀ VERGANGENHEIT</text>
     <text x="${(NOW+X1)/2}" y="24" class="tl-h" text-anchor="middle">ZUKUNFT ▶</text>`;
   TL_ORDER.forEach((i,r)=>{
     const t=T[i], c=t.color, y=TOP+r*RH, cy=y+RH/2, m=META[i];
     const dot=(x,rr=8)=>`<circle cx="${x}" cy="${cy}" r="${rr}" fill="${c}"/>`;
-    const lab=(x,txt,anchor='middle')=>`<text x="${x}" y="${cy+24}" class="tl-s" text-anchor="${anchor}">${txt}</text>`;
+    const lab=(x,txt,anchor='middle')=>`<text x="${x}" y="${cy+21}" class="tl-s" text-anchor="${anchor}">${txt}</text>`;
     let mk='';
     switch(i){
+      case 8: mk = dot(330,8)+`<circle cx="400" cy="${cy}" r="6" fill="#9aa0aa"/><path d="M340 ${cy} H392" stroke="${c}" stroke-width="2" stroke-dasharray="4 4"/>`+lab(365,'before · after · by the time'); break;
+      case 9: mk = `<rect x="320" y="${cy-6}" width="80" height="12" rx="6" fill="${c}" opacity=".7"/><circle cx="400" cy="${cy}" r="6" fill="#9aa0aa"/>`+lab(390,'had been …ing · for … when'); break;
+      case 7: mk = `<rect x="470" y="${cy-6}" width="${NOW-476}" height="12" rx="6" fill="${c}" opacity=".7"/><path d="M${NOW-2} ${cy} l-12 -8 v16z" fill="${c}"/>`+lab(555,'How long? · all day · since'); break;
+      case 10: mk = `<rect x="790" y="${cy-6}" width="110" height="12" rx="6" fill="${c}" opacity=".7"/><line x1="845" y1="${cy-14}" x2="845" y2="${cy+14}" stroke="var(--text)" stroke-width="2"/>`+lab(845,'this time tomorrow'); break;
+      case 11: mk = dot(870,8)+`<circle cx="945" cy="${cy}" r="6" fill="#9aa0aa"/><text x="945" y="${cy-10}" text-anchor="middle" font-size="12">🏁</text>`+lab(905,'by Friday · by 2030'); break;
+      case 12: mk = `<rect x="840" y="${cy-6}" width="105" height="12" rx="6" fill="${c}" opacity=".7"/><circle cx="945" cy="${cy}" r="6" fill="#9aa0aa"/>`+lab(890,'by … for …'); break;
       case 2: mk = dot(430,10)+`<text x="430" y="${cy+5}" text-anchor="middle" font-size="11">📷</text>`+lab(430,'yesterday · ago · last …'); break;
       case 3: mk = `<rect x="320" y="${cy-7}" width="210" height="14" rx="7" fill="${c}" opacity=".6"/><path d="M455 ${cy-24} l-7 15 h9 l-7 15" stroke="${c}" stroke-width="3" fill="none" stroke-linejoin="round"/>`+lab(425,'while … · when ⚡'); break;
       case 6: mk = dot(400,8)+`<path d="M400 ${cy} Q515 ${cy-30} ${NOW-6} ${cy}" stroke="${c}" stroke-width="4" fill="none"/><path d="M${NOW-6} ${cy} l-12 -2 l7 -9z" fill="${c}"/>`+lab(500,'ever · never · just · already · since · for'); break;
@@ -1744,16 +2081,16 @@ function bigTimeline(){
       <rect x="0" y="${y}" width="${W}" height="${RH}" fill="transparent"/>
       <line x1="0" y1="${y+RH}" x2="${W}" y2="${y+RH}" class="tl-sep"/>
       <rect x="8" y="${y+8}" width="6" height="${RH-16}" rx="3" fill="${c}"/>
-      <text x="26" y="${cy-4}" class="tl-n" fill="${c}">${m.icon} ${t.name}</text>
-      <text x="26" y="${cy+16}" class="tl-f">${m.fx.map(f=>f[0]).join(' + ')}</text>
+      <text x="26" y="${cy-3}" class="tl-n" fill="${c}">${m.icon} ${t.name}</text>
+      <text x="26" y="${cy+14}" class="tl-f">${m.fx.map(f=>f[0]).join(' + ')}</text>
       <line x1="${X0}" y1="${cy}" x2="${X1}" y2="${cy}" class="tl-ax"/>
       ${mk}</g>`;
   });
-  g += `<line x1="${NOW}" y1="${TOP-12}" x2="${NOW}" y2="${TOP+RH*7}" stroke="var(--text)" stroke-width="2" stroke-dasharray="5 4"/>
-    <rect x="${NOW-34}" y="${TOP+RH*7+6}" width="68" height="22" rx="11" fill="var(--text)"/>
-    <text x="${NOW}" y="${TOP+RH*7+21}" text-anchor="middle" class="tl-now">JETZT</text>`;
+  g += `<line x1="${NOW}" y1="${TOP-12}" x2="${NOW}" y2="${TOP+RH*N}" stroke="var(--text)" stroke-width="2" stroke-dasharray="5 4"/>
+    <rect x="${NOW-34}" y="${TOP+RH*N+6}" width="68" height="22" rx="11" fill="var(--text)"/>
+    <text x="${NOW}" y="${TOP+RH*N+21}" text-anchor="middle" class="tl-now">JETZT</text>`;
   return `<div class="bigtl"><svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;min-width:760px">
-    <style>.tl-h{font:700 13px Lexend,Inter,sans-serif;fill:var(--muted);letter-spacing:1px}.tl-n{font:600 16px Lexend,Inter,sans-serif}.tl-f{font:12px Lexend,Inter,sans-serif;fill:var(--muted)}
+    <style>.tl-h{font:700 13px Lexend,Inter,sans-serif;fill:var(--muted);letter-spacing:1px}.tl-n{font:600 14.5px Lexend,Inter,sans-serif}.tl-f{font:12px Lexend,Inter,sans-serif;fill:var(--muted)}
     .tl-s{font:11.5px Lexend,Inter,sans-serif;fill:var(--muted)}.tl-ax{stroke:var(--line);stroke-width:2}.tl-sep{stroke:var(--line);stroke-width:1}.tl-now{font:700 11px Lexend,Inter,sans-serif;fill:var(--bg)}
     .tl-row{cursor:pointer}.tl-row:hover rect:first-child{fill:rgba(127,127,127,.08)}</style>${g}</svg></div>`;
 }
@@ -1763,9 +2100,9 @@ function decisionHtml(){
   const col=(title,emoji,items)=>`<div class="dcol"><div class="dtitle">${emoji} ${title}</div>${items.map(([q,i])=>`<button class="dcard" onclick="go('${T[i].id}','erklaerung')" style="border-left-color:${T[i].color}">
       <span class="dq">${q}</span><span class="dans" style="color:${T[i].color}">→ ${META[i].icon} ${T[i].name}</span></button>`).join('')}</div>`;
   return `<div class="dgrid">
-    ${col('Vergangenheit','⏪',[['Vorbei – und ich sage <b>WANN</b>?<br><small>yesterday · ago · last …</small>',2],['Lief es <b>gerade</b>, als etwas passierte?<br><small>while · when</small>',3],['Passiert – und das <b>Ergebnis zählt jetzt</b>?<br><small>ever · never · just · already · since · for</small>',6]])}
-    ${col('Jetzt','⏺',[['<b>Immer wieder</b> oder ein Fakt?<br><small>always · often · every day</small>',0],['<b>Gerade jetzt</b>?<br><small>now · at the moment · Look!</small>',1]])}
-    ${col('Zukunft','⏩',[['Schon <b>geplant</b> oder man <b>sieht es kommen</b>?<br><small>Look at the clouds! · I\'ve bought the tickets</small>',5],['<b>Vermutung</b>, <b>Versprechen</b> oder <b>spontan</b>?<br><small>I think · maybe · I promise</small>',4]])}
+    ${col('Vergangenheit','⏪',[['Vorbei – und ich sage <b>WANN</b>?<br><small>yesterday · ago · last …</small>',2],['Lief es <b>gerade</b>, als etwas passierte?<br><small>while · when</small>',3],['Passierte es <b>VOR</b> etwas anderem in der Vergangenheit?<br><small>before · after · by the time</small>',8],['Lief es schon <b>eine Weile</b>, bevor etwas passierte?<br><small>had been …ing · for … when</small>',9]])}
+    ${col('Jetzt / bis jetzt','⏺',[['<b>Immer wieder</b> oder ein Fakt?<br><small>always · often · every day</small>',0],['<b>Gerade jetzt</b>?<br><small>now · at the moment · Look!</small>',1],['Passiert – und das <b>Ergebnis zählt jetzt</b>?<br><small>ever · never · just · already</small>',6],['Läuft es schon <b>eine Weile bis jetzt</b>?<br><small>How long? · all day · since · for</small>',7]])}
+    ${col('Zukunft','⏩',[['Schon <b>geplant</b> oder man <b>sieht es kommen</b>?<br><small>Look at the clouds! · I\'ve bought the tickets</small>',5],['<b>Vermutung</b>, <b>Versprechen</b> oder <b>spontan</b>?<br><small>I think · maybe · I promise</small>',4],['Läuft es zu einem Zeitpunkt in der Zukunft <b>gerade</b>?<br><small>this time tomorrow · at 8 tomorrow</small>',10],['Ist es <b>bis</b> zu einem Zeitpunkt <b>fertig</b>?<br><small>by Friday · by 2030 · by the time</small>',11],['Läuft es <b>bis dahin</b> schon eine Weile?<br><small>by … for …</small>',12]])}
   </div>`;
 }
 
@@ -1827,8 +2164,10 @@ function renderFehler(){
 
 /* Empfehlung für den nächsten Schritt */
 function nextStep(){
-  const un = SIDE.find(i=>pct(T[i].id)===null);
-  const weak = SIDE.filter(i=>pct(T[i].id)!==null).sort((a,b)=>pct(T[a].id)-pct(T[b].id))[0];
+  const basicsDone = BASIC.every(i=>pct(T[i].id)!==null && pct(T[i].id)>=75);
+  const C = basicsDone ? SIDE : BASIC;
+  const un = C.find(i=>pct(T[i].id)===null);
+  const weak = C.filter(i=>pct(T[i].id)!==null).sort((a,b)=>pct(T[a].id)-pct(T[b].id))[0];
   if(weak!==undefined && pct(T[weak].id)<75) return {i:weak, why:'Hier liegst du bei '+pct(T[weak].id)+' % – das üben wir jetzt gezielt.'};
   if(un!==undefined) return {i:un, why:'Diese Zeitform hast du noch nicht geübt.'};
   return weak!==undefined ? {i:weak, why:'Deine schwächste Zeitform ('+pct(T[weak].id)+' %) – weiter so!'} : {i:0, why:'Fang mit der häufigsten Zeitform an.'};
