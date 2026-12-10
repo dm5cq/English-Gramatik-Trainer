@@ -1,0 +1,12 @@
+# Portainer: Stacks → Add stack → Repository
+#   Repository URL: https://github.com/dm5cq/English-Gramatik-Trainer
+#   Compose path:   docker-compose.yml
+# Danach erreichbar unter http://<IP-des-Docker-Hosts>:8088
+services:
+  tensetrainer:
+    build: .
+    image: tensetrainer:latest
+    container_name: tensetrainer
+    ports:
+      - "8088:80"
+    restart: unless-stopped

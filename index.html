@@ -2,7 +2,15 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16171a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TenseTrainer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
 <title>TenseTrainer – Englische Zeitformen üben</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -209,6 +217,11 @@ body[data-theme=light] .word{border-color:#cbbfa6}
 @media (max-width:560px){ #statChip{display:none} }
 @media (max-width:820px){ .dgrid{grid-template-columns:1fr} #a11yBtn{padding:6px 10px;font-size:13px} .ticon{font-size:24px} }
 @media print{ .sidebar,.titlebar,.statusbar,.actions,.say{display:none!important} main{overflow:visible} body{background:#fff;color:#000} }
+
+/* ---------- iPhone / iPad: sichere Ränder ---------- */
+.titlebar{padding-top:max(10px, env(safe-area-inset-top));padding-left:max(18px, env(safe-area-inset-left));padding-right:max(18px, env(safe-area-inset-right))}
+.statusbar{padding-bottom:max(6px, env(safe-area-inset-bottom))}
+.installtip{border:1px dashed var(--accent)}
 
 /* ---------- Statusleiste ---------- */
 .statusbar{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:6px 16px;background:var(--panel);border-top:1px solid var(--line);font-size:12px;color:var(--muted);flex-wrap:wrap}
@@ -1599,6 +1612,8 @@ function renderStart(){
       <div class="modes" style="margin:0"><button class="btn primary" onclick="go('${T[ns.i].id}','test')">Kurztest starten</button>
       <button class="btn" onclick="go('${T[ns.i].id}','erklaerung')">Erst die Erklärung</button>
       ${nw?`<button class="btn" onclick="go('fehler')">↻ ${nw} Fehler wiederholen</button>`:''}</div></div>
+    ${IS_IOS && !IS_STANDALONE && /^https?:/.test(location.protocol) ? `<div class="panel installtip"><h3 class="plain">📱 Als App auf dem Home-Bildschirm</h3>
+      <p style="margin:0">Tippe in Safari auf <b>Teilen</b> <span style="font-size:18px">⎙</span> und dann auf <b>„Zum Home-Bildschirm“</b>. Danach startet TenseTrainer wie eine App – im Vollbild und ${location.protocol==='https:'?'auch ohne Internet':'im Heimnetz'}.</p></div>`:''}
     <div class="panel"><h3>Alle Zeitformen auf einen Blick</h3>${bigTimeline()}
       <div class="actions"><button class="btn" onclick="go('merkhilfe')">🧠 Zur Merkhilfe mit Entscheidungshilfe und Verbtabelle →</button></div></div>
     <div class="grid">`;
@@ -2175,6 +2190,15 @@ function nextStep(){
 
 /* Vorlese-Knöpfe */
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-say]'); if(b){ e.stopPropagation(); say(b.dataset.say, b.dataset.lang); } });
+
+/* Offline-Fähigkeit (Web-App auf iPhone/iPad/PC) und Desktop-Lebenszeichen */
+const IS_DESKTOP = location.hostname==='127.0.0.1' && location.port==='47833';
+if(IS_DESKTOP){ const ping=()=>fetch('/__alive',{cache:'no-store'}).catch(()=>{}); ping(); setInterval(ping,5000); }
+else if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')){
+  try{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
+}
+const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+const IS_STANDALONE = window.navigator.standalone===true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
 
 /* Start */
 applyA11y();

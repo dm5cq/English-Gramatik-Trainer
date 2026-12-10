@@ -2,12 +2,56 @@
 
 Probleme mit englischer Grammatik? Dieses Tool hilft beim Lernen der englischen Zeitformen – mit Erklärungen, Beispielen, Übungen und einem Proben-Modus mit Schulnote.
 
-Die App ist **eine einzige HTML-Datei** (`index.html`). Sie läuft in jedem modernen Browser, ohne Installation und ohne Server – auch offline.
+Die App ist **eine einzige HTML-Datei** (`index.html`). Sie läuft als portable Windows-EXE, als Mac-App, als Webseite auf dem eigenen Server und als Web-App auf iPhone und iPad.
 
-## Starten
+## Starten – vier Wege
 
-- **Lokal:** `index.html` herunterladen und doppelt anklicken.
-- **Online über GitHub Pages:** im Repository unter *Settings → Pages* als Quelle den Branch `main` (Ordner `/`) wählen. Die App ist dann unter `https://dm5cq.github.io/English-Gramatik-Trainer/` erreichbar.
+### 1. Windows: portable EXE
+[`download/TenseTrainer-Windows.exe`](download/TenseTrainer-Windows.exe) herunterladen und doppelklicken – keine Installation nötig, läuft auch vom USB-Stick.
+Die App öffnet sich in einem eigenen Fenster (Edge oder Chrome im App-Modus) und beendet sich von selbst, wenn das Fenster geschlossen wird. Der Lernstand bleibt gespeichert.
+
+Beim ersten Start warnt Windows eventuell („Der Computer wurde durch Windows geschützt“), weil die EXE nicht signiert ist: **Weitere Informationen → Trotzdem ausführen**.
+
+### 2. Mac
+[`download/TenseTrainer-macOS.zip`](download/TenseTrainer-macOS.zip) entpacken und `TenseTrainer.app` in „Programme“ ziehen. Beim ersten Mal **Rechtsklick → Öffnen** (die App ist nicht von Apple signiert).
+
+### 3. Als Webseite auf dem eigenen Server (z. B. Proxmox)
+
+**Mit Docker / Portainer** (empfohlen):
+- Portainer → *Stacks* → *Add stack* → *Repository*
+- Repository-URL: `https://github.com/dm5cq/English-Gramatik-Trainer`, Compose-Pfad: `docker-compose.yml`
+- *Deploy* – danach läuft die App unter `http://<IP-des-Docker-Hosts>:8088`
+
+Oder auf der Kommandozeile:
+```sh
+git clone https://github.com/dm5cq/English-Gramatik-Trainer.git
+cd English-Gramatik-Trainer
+docker compose up -d --build
+```
+
+**Ohne Docker** (z. B. ein kleiner Debian-LXC):
+```sh
+mkdir -p /opt/tensetrainer
+cp download/TenseTrainer-Linux-x64 /opt/tensetrainer/TenseTrainer   # bzw. -arm64
+chmod +x /opt/tensetrainer/TenseTrainer
+cp deploy/tensetrainer.service /etc/systemd/system/
+systemctl enable --now tensetrainer
+```
+Die App läuft dann auf Port 8088. Für Windows gibt es zusätzlich `TenseTrainer-Server-Windows.exe -server -port 8088`.
+
+### 4. iPhone und iPad (als Web-App)
+TenseTrainer ist eine installierbare Web-App: Seite in **Safari** öffnen → **Teilen** → **„Zum Home-Bildschirm“**. Danach startet sie wie eine App im Vollbild.
+
+- **Über GitHub Pages** (überall, auch offline): Im Repository unter *Settings → Pages* den Branch `main` und den Ordner `/ (root)` wählen. Adresse: `https://dm5cq.github.io/English-Gramatik-Trainer/`
+- **Über den eigenen Server** (im Heimnetz): `http://<Server-IP>:8088` öffnen. Offline funktioniert die App nur über **HTTPS** – zum Beispiel mit Tailscale: `tailscale serve --bg 8088` auf dem Server, dann die angezeigte `https://…ts.net`-Adresse auf dem iPhone öffnen.
+
+Hinweis: Der Lernstand wird auf jedem Gerät getrennt gespeichert.
+
+### Einfach so
+`index.html` herunterladen und im Browser öffnen funktioniert ebenfalls.
+
+### Selbst bauen
+Mit Go 1.22 oder neuer: `./build.sh` – baut alle Programme in den Ordner `download/`.
 
 ## Inhalte
 

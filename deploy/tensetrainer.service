@@ -1,0 +1,15 @@
+# systemd-Dienst für einen Proxmox-LXC ohne Docker
+# Installation:
+#   cp TenseTrainer-Linux /opt/tensetrainer/TenseTrainer && chmod +x /opt/tensetrainer/TenseTrainer
+#   cp tensetrainer.service /etc/systemd/system/ && systemctl enable --now tensetrainer
+[Unit]
+Description=TenseTrainer – Englische Zeitformen
+After=network.target
+
+[Service]
+ExecStart=/opt/tensetrainer/TenseTrainer -server -port 8088
+Restart=on-failure
+DynamicUser=yes
+
+[Install]
+WantedBy=multi-user.target
