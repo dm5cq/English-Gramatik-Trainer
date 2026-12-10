@@ -4,6 +4,18 @@ Probleme mit englischer Grammatik? Dieses Tool hilft beim Lernen der englischen 
 
 Die App ist **eine einzige HTML-Datei** (`index.html`). Sie läuft als portable Windows-EXE, als Mac-App, als Webseite auf dem eigenen Server und als Web-App auf iPhone und iPad.
 
+## Download – fertige Pakete (ZIP)
+
+| Paket | Inhalt |
+|---|---|
+| [**TenseTrainer-Komplett.zip**](download/TenseTrainer-Komplett.zip) | alles zusammen: alle Pakete, Anleitung, Prompt-Export |
+| [TenseTrainer-Windows.zip](download/TenseTrainer-Windows.zip) | portable EXE für Windows |
+| [TenseTrainer-Mac.zip](download/TenseTrainer-Mac.zip) | App für macOS (Apple Silicon und Intel) |
+| [TenseTrainer-iPhone-iPad.zip](download/TenseTrainer-iPhone-iPad.zip) | Web-App für iPhone und iPad (Home-Bildschirm) |
+| [TenseTrainer-Proxmox-Server.zip](download/TenseTrainer-Proxmox-Server.zip) | Server-Version: Docker/Portainer, LXC-Dienst oder vorhandener Webserver |
+
+Jedes Paket enthält eine `LIESMICH.txt` mit den Schritten, die Benutzeranleitung als PDF und die Lizenz.
+
 ## Starten – vier Wege
 
 ### 1. Windows: portable EXE
