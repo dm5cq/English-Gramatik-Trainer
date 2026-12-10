@@ -1,6 +1,6 @@
 // TenseTrainer – Englische Zeitformen üben
-// Idee und Prompt: Stefan J. Kaiser DM5CQ / OE8KKS · Umsetzung: Claude (Anthropic)
-// Lizenz: PolyForm Noncommercial 1.0.0
+// © 2026 Simon J. Kaiser – Idee und Umsetzung
+// Keine kommerzielle Nutzung! Lizenz: PolyForm Noncommercial 1.0.0
 //
 // Ein einziges Programm für zwei Zwecke:
 //   Desktop:  TenseTrainer.exe            → öffnet die App in einem eigenen Fenster

@@ -166,6 +166,7 @@ table.cmp tr:last-child td{border-bottom:0}
 .word{background:var(--panel3);border:1px solid #4b505a;border-radius:8px;padding:6px 14px;font-size:17px;font-weight:500}
 .detask{font-size:16px;color:var(--muted);margin-bottom:12px}
 .detask b{color:var(--text);font-weight:500}
+.detask .say{display:inline-grid;vertical-align:middle;margin-right:6px;width:28px;height:28px}
 .sentin{width:100%;font:inherit;font-size:18px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-bottom:2px solid var(--accent);border-radius:8px;padding:10px 14px;outline:none}
 .sentin:focus{border-color:var(--accent)}
 .sentin.ok{border-color:var(--ok)}
@@ -223,6 +224,16 @@ body[data-theme=light] .word{border-color:#cbbfa6}
 .statusbar{padding-bottom:max(6px, env(safe-area-inset-bottom))}
 .installtip{border:1px dashed var(--accent)}
 
+/* ---------- Lernauswahl ---------- */
+.learnsel{border:2px solid var(--line)}
+.lgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.lchk{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-left:5px solid;border-radius:8px;padding:9px 12px;margin-bottom:8px;cursor:pointer}
+.lchk:hover{background:var(--panel3)}
+.lchk input{width:20px;height:20px;accent-color:var(--accent);flex:none;cursor:pointer}
+.lchk span:first-of-type{flex:1}
+.lvl{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+@media (max-width:820px){ .lgrid{grid-template-columns:1fr} }
+
 /* ---------- Statusleiste ---------- */
 .statusbar{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:6px 16px;background:var(--panel);border-top:1px solid var(--line);font-size:12px;color:var(--muted);flex-wrap:wrap}
 .statusbar .st::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:7px;vertical-align:1px}
@@ -262,7 +273,7 @@ body[data-theme=light] .word{border-color:#cbbfa6}
 
 <footer class="statusbar">
   <span class="st" id="status">Bereit</span>
-  <span>Idee und Prompt: Stefan J. Kaiser DM5CQ / OE8KKS · Umsetzung: Claude (Anthropic), 09.11.–10.12.2026</span>
+  <span>© 2026 Simon J. Kaiser · Idee und Umsetzung: Simon J. Kaiser · Keine kommerzielle Nutzung!</span>
 </footer>
 
 <script>
@@ -1106,10 +1117,11 @@ CMP.push({
 /* Signalwort-Aufgaben (automatisch aus eindeutigen Signalwörtern) */
 const SIG_EXCL = ['when','today','tomorrow','soon','tonight','this week','next year','next week / weekend','this summer','Look!','Be careful!','in 2050','for','when I was a child','in 2020','on Friday'];
 function whichItem(text, i, extra){
-  const grp = (typeof groupOf==='function') ? groupOf(i) : SIDE;
+  const pool = (typeof LEARN!=='undefined' && LEARN.length>=3 && LEARN.includes(i)) ? LEARN : SIDE;
+  const grp = ((typeof groupOf==='function') ? groupOf(i) : SIDE).filter(k=>pool.includes(k));
   const rnd = a => a.slice().sort(()=>Math.random()-.5);
   const same = rnd(grp.filter(k=>k!==i)).slice(0,2);
-  const rest = rnd(SIDE.filter(k=>k!==i && !same.includes(k))).slice(0,4-same.length);
+  const rest = rnd(pool.filter(k=>k!==i && !same.includes(k))).slice(0,4-same.length);
   const opts = SIDE.filter(k=>k===i||same.includes(k)||rest.includes(k));
   return {type:'mc',tense:i,which:true,o:opts.map(k=>T[k].name),c:opts.indexOf(i),x:T[i].name+': '+T[i].short+'.',...extra,q:text}; }
 const SIGNAL = [];
@@ -1441,8 +1453,13 @@ CMP.push(
 );
 
 /* Signalwörter neu aufbauen: nur eindeutige */
-(function(){ const cnt={}; T.forEach(t=>t.signal.forEach(s=>cnt[s]=(cnt[s]||0)+1));
-  SIGNAL.length=0; T.forEach((t,i)=>t.signal.forEach(s=>{ if(cnt[s]===1 && !SIG_EXCL.includes(s) && !['since','for hours','until','before','after'].includes(s)) SIGNAL.push(whichItem('Signalwort „'+s+'“ – welche Zeitform passt?', i, {})); })); })();
+/* Lernauswahl: welche Zeitformen gerade gelernt werden (per Checkbox, gespeichert) */
+let LEARN = SIDE.slice();
+try{ const s=JSON.parse(localStorage.getItem('tt-learn')||'null'); if(Array.isArray(s) && s.length && s.every(i=>T[i])) LEARN=s; }catch(e){}
+const on = i => LEARN.includes(i);
+function rebuildSignal(){ const cnt={}; T.forEach(t=>t.signal.forEach(s=>cnt[s]=(cnt[s]||0)+1));
+  SIGNAL.length=0; T.forEach((t,i)=>t.signal.forEach(s=>{ if(cnt[s]===1 && !SIG_EXCL.includes(s) && !['since','for hours','until','before','after'].includes(s)) SIGNAL.push(whichItem('Signalwort „'+s+'“ – welche Zeitform passt?', i, {})); })); }
+rebuildSignal();
 
 /* Zeitform-Erkennung für freie Sätze: alle Zeitformen */
 const FILL = /^(not|i|you|he|she|it|we|they|ever|never|just|already|always|still|only|probably|recently|also|really|finally|all)$/;
@@ -1572,9 +1589,10 @@ function renderSidebar(){
   let h = `<div class="sec">Allgemein</div>` + n('start','<span class="ico">⌂</span>','Übersicht','Alle Zeitformen auf einen Blick');
   h += `<div class="sec">Zeitformen</div>`;
   h = h.replace('</button>', '</button>'+n('merkhilfe','<span class="ico">🧠</span>','Merkhilfe & Zeitstrahl','Alle Zeitformen als Bild'));
-  GROUPS.forEach(([gname,list])=>{ h += `<div class="sec" style="margin-top:10px;font-size:10px;opacity:.8">· ${gname}</div>`; list.forEach(i=>{ const t=T[i], p=pct(t.id); h += n(t.id,`<span class="dot" style="background:${t.color}"></span>`,META[i].icon+' '+t.name,t.short, p!==null?`<span class="pct">${p}%</span>`:''); }); });
+  GROUPS.forEach(([gname,all])=>{ const list=all.filter(on); if(!list.length) return; h += `<div class="sec" style="margin-top:10px;font-size:10px;opacity:.8">· ${gname}</div>`; list.forEach(i=>{ const t=T[i], p=pct(t.id); h += n(t.id,`<span class="dot" style="background:${t.color}"></span>`,META[i].icon+' '+t.name,t.short, p!==null?`<span class="pct">${p}%</span>`:''); }); });
   h += `<div class="sec">Vergleiche</div>`;
-  CMP.forEach(c=> h += n(c.id,'<span class="ico">⇄</span>',c.title.replace(' vs. ',' ↔ '),''));
+  h = h.replace('<div class="sec">Zeitformen</div>', `<div class="sec">Zeitformen <span style="text-transform:none;letter-spacing:0">(${LEARN.length} von ${T.length})</span></div>`+n('auswahl','<span class="ico">☑</span>','Zeitformen auswählen','Was willst du lernen?'));
+  CMP.filter(c=>on(c.a)&&on(c.b)).forEach(c=> h += n(c.id,'<span class="ico">⇄</span>',c.title.replace(' vs. ',' ↔ '),''));
   h += `<div class="sec">Training</div>`;
   const nw = wrongItems().length;
   h += n('fehler','<span class="ico">↻</span>','Fehler wiederholen',nw?nw+' Aufgaben noch offen':'Keine offenen Fehler', nw?`<span class="pct" style="color:var(--warn)">${nw}</span>`:'');
@@ -1597,7 +1615,8 @@ function render(){
   else if(view==='fehler') renderFehler();
   else if(view==='saetze') renderSaetze();
   else if(view==='mix') startQuiz(buildMix(), 'Gemischter Test', null, m, true);
-  else if(view==='welche') startQuiz(shuffle(buildWhich(8).concat(pickSmart(SIGNAL,4))), 'Welche Zeitform?', null, m, true);
+  else if(view==='welche') startQuiz(shuffle(buildWhich(8).concat(pickSmart(SIGNAL.filter(q=>on(q.tense)),4))), 'Welche Zeitform?', null, m, true);
+  else if(view==='auswahl') renderAuswahl();
   else renderStart();
   document.querySelector('main').scrollTop = 0;
 }
@@ -1607,6 +1626,7 @@ function renderStart(){
   const ns = nextStep(), nw = wrongItems().length;
   let h = `<div class="head"><div class="tt"><h2>Englische Zeitformen üben</h2>
     <div class="de">Alle ${T.length} englischen Zeitformen mit Erklärung, Bildern, Beispielen und Übungen – <b>Grundlagen</b> zuerst, dann <b>Aufbau</b>. Aufgabenpool: <b>${POOL_SIZE} Aufgaben</b>.</div></div></div>
+    ${auswahlPanel()}
     <div class="panel next"><h3 class="plain">👉 Dein nächster Schritt</h3>
       <p style="margin:0 0 10px">${META[ns.i].icon} <b style="color:${T[ns.i].color}">${T[ns.i].name}</b> – ${ns.why}</p>
       <div class="modes" style="margin:0"><button class="btn primary" onclick="go('${T[ns.i].id}','test')">Kurztest starten</button>
@@ -1617,7 +1637,7 @@ function renderStart(){
     <div class="panel"><h3>Alle Zeitformen auf einen Blick</h3>${bigTimeline()}
       <div class="actions"><button class="btn" onclick="go('merkhilfe')">🧠 Zur Merkhilfe mit Entscheidungshilfe und Verbtabelle →</button></div></div>
     <div class="grid">`;
-  SIDE.forEach(i=>{ const t=T[i], p=pct(t.id);
+  SIDE.filter(on).forEach(i=>{ const t=T[i], p=pct(t.id);
     h += `<button class="card" onclick="go('${t.id}','erklaerung')">
       <span class="nm" style="color:${t.color}">${META[i].icon} ${t.name}</span><span class="ds" style="font-size:11.5px">${BASIC.includes(i)?'Grundlagen':'Aufbau'}</span>
       <span class="ds">${t.de} – <i>${t.short}</i></span>
@@ -1628,7 +1648,7 @@ function renderStart(){
   h += `</div>
   <div class="panel" style="margin-top:16px"><h3>Wie oft kommt welche Zeitform vor?</h3>
     <p class="muted" style="margin-top:0;font-size:13.5px">Grobe Orientierung für Alltags- und Schulenglisch: Simple Present und Simple Past sind die „Arbeitstiere“.</p>
-    <div class="freq">${FREQ.map(([i,v])=>`<span>${T[i].name}</span><span class="b"><i style="width:${v}%;background:${T[i].color}"></i></span><span class="muted">${v>=80?'sehr oft':v>=50?'oft':v>=30?'mittel':'seltener'}</span>`).join('').replace(/<span class="muted">(sehr oft|oft|mittel|seltener)<\/span>/g,(a,b)=>`<span class="muted" style="font-size:12px">${b}</span>`)}</div>
+    <div class="freq">${FREQ.filter(([i])=>on(i)).map(([i,v])=>`<span>${T[i].name}</span><span class="b"><i style="width:${v}%;background:${T[i].color}"></i></span><span class="muted">${v>=80?'sehr oft':v>=50?'oft':v>=30?'mittel':'seltener'}</span>`).join('').replace(/<span class="muted">(sehr oft|oft|mittel|seltener)<\/span>/g,(a,b)=>`<span class="muted" style="font-size:12px">${b}</span>`)}</div>
     <div class="merk" style="margin-top:14px">Zwischen <b>Simple Present</b> und <b>Present Progressive</b> nutzt man das Simple Present häufiger. Für abgeschlossene Handlungen in der Vergangenheit ist das <b>Simple Past</b> die Standardform.</div>
   </div>
   <div class="panel"><h3>Schnellstart</h3><div class="modes">
@@ -1638,7 +1658,10 @@ function renderStart(){
     <button class="btn" onclick="go('welche')">? Welche Zeitform?</button>
     <button class="btn" onclick="go('cmp-present')">⇄ Vergleiche ansehen</button>
     <button class="btn" onclick="resetProg()">Fortschritt zurücksetzen</button>
-  </div></div>`;
+  </div></div>
+  <div class="panel"><h3>Copyright</h3>
+    <p style="margin:0">© 2026 <b>Simon J. Kaiser</b> – Idee und Umsetzung.</p>
+    <p style="margin:6px 0 0"><b>Keine kommerzielle Nutzung!</b> Privat, in der Schule und im Verein darf TenseTrainer frei genutzt und weitergegeben werden (Lizenz: PolyForm Noncommercial 1.0.0).</p></div>`;
   $('main').innerHTML = h; setStatus('Übersicht');
 }
 function resetProg(){ PROG={}; saveProg(); SEEN={}; try{ localStorage.removeItem('tt-seen'); }catch(e){} updateChip(); render(); setStatus('Fortschritt zurückgesetzt'); }
@@ -1726,13 +1749,14 @@ function startCmpQuiz(ci){
 /* ---------- Testsammlungen ---------- */
 function buildMix(){
   let all=[];
-  T.forEach((t,i)=>{ all.push(...pickSmart(t.gaps.map(g=>({type:'gap',tense:i,...g})),1)); });
-  shuffle(SIDE).slice(0,5).forEach(i=>all.push(...pickSmart(T[i].mc.map(q=>({type:'mc',tense:i,...q})),1)));
-  all.push(...pickSmart(SENT_LONG,3).map(prepSent), ...pickSmart(SIGNAL,2));
+  const per = LEARN.length<=3 ? 4 : LEARN.length<=6 ? 2 : 1;
+  LEARN.forEach(i=>{ all.push(...pickSmart(T[i].gaps.map(g=>({type:'gap',tense:i,...g})),per)); });
+  shuffle(LEARN).slice(0,5).forEach(i=>all.push(...pickSmart(T[i].mc.map(q=>({type:'mc',tense:i,...q})),LEARN.length<=3?2:1)));
+  all.push(...pickSmart(SENT_LONG.filter(q=>on(q.tense)),3).map(prepSent), ...pickSmart(SIGNAL.filter(q=>on(q.tense)),2));
   return shuffle(all).concat(buildWhich().slice(0,3));
 }
 function buildWhich(n=12){
-  return pickSmart(WHICH.map(([s,c])=>whichItem('Welche Zeitform? „'+s+'“', c, {say:s})), n);
+  return pickSmart(WHICH.filter(([s,c])=>on(c)||n>=999).map(([s,c])=>whichItem('Welche Zeitform? „'+s+'“', c, {say:s})), n);
 }
 
 /* =====================================================================
@@ -1820,7 +1844,7 @@ function renderSaetze(){
     <div class="de">Bilde aus den Stichwörtern einen vollständigen englischen Satz. Manchmal fehlt der deutsche Satz – dann formulierst du selbst. Mehrere Lösungen sind möglich.</div></div></div>
     <div class="panel" style="padding:12px 16px"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span class="muted" style="font-size:13px">Satzlänge</span>${lenSeg('renderSaetze()')}</div></div>
     <div id="sq"></div>`;
-  startQuiz(pickSmart(sentPool(SCFG.len),10).map(prepSent), 'Sätze bilden', null, $('sq'), false);
+  startQuiz(pickSmart(sentPool(SCFG.len).filter(q=>on(q.tense)),10).map(prepSent), 'Sätze bilden', null, $('sq'), false);
 }
 
 /* ---------- Hilfen für „Sätze bilden“ ---------- */
@@ -1907,7 +1931,7 @@ function retry(){
 /* =====================================================================
    PROBEN-MODUS – alle Zeitformen gemischt, Auswertung erst am Ende
    ===================================================================== */
-let PCFG = {n:20, min:0, typ:'mix', tenses:[0,1,2,3,4,5,6,7,8,9,10,11,12]};
+let PCFG = {n:20, min:0, typ:'mix', tenses:LEARN.slice()};
 function togTense(i){ const s=PCFG.tenses; const k=s.indexOf(i); if(k>=0){ if(s.length>1) s.splice(k,1); } else s.push(i); renderProbeSetup(); }
 let P = null;
 function stopTimer(){ if(P && P.timer){ clearInterval(P.timer); P.timer=null; } }
@@ -2067,12 +2091,12 @@ function showProbeResult(){
    GROSSER ZEITSTRAHL – alle Zeitformen von der Vergangenheit in die Zukunft
    ===================================================================== */
 function bigTimeline(){
-  const W=1000, L=250, X0=290, X1=985, NOW=640, RH=50, TOP=46, N=TL_ORDER.length, H=TOP+RH*N+34;
+  const ORD=TL_ORDER.filter(on), W=1000, L=250, X0=290, X1=985, NOW=640, RH=50, TOP=46, N=ORD.length, H=TOP+RH*N+34;
   let g = `<rect x="${X0}" y="${TOP-6}" width="${NOW-X0}" height="${RH*N+6}" fill="#f0a33a" opacity=".05"/>
     <rect x="${NOW}" y="${TOP-6}" width="${X1-NOW}" height="${RH*N+6}" fill="#a78bfa" opacity=".05"/>
     <text x="${(X0+NOW)/2}" y="24" class="tl-h" text-anchor="middle">◀ VERGANGENHEIT</text>
     <text x="${(NOW+X1)/2}" y="24" class="tl-h" text-anchor="middle">ZUKUNFT ▶</text>`;
-  TL_ORDER.forEach((i,r)=>{
+  ORD.forEach((i,r)=>{
     const t=T[i], c=t.color, y=TOP+r*RH, cy=y+RH/2, m=META[i];
     const dot=(x,rr=8)=>`<circle cx="${x}" cy="${cy}" r="${rr}" fill="${c}"/>`;
     const lab=(x,txt,anchor='middle')=>`<text x="${x}" y="${cy+21}" class="tl-s" text-anchor="${anchor}">${txt}</text>`;
@@ -2112,9 +2136,9 @@ function bigTimeline(){
 
 /* Entscheidungshilfe: Welche Zeitform passt? */
 function decisionHtml(){
-  const col=(title,emoji,items)=>`<div class="dcol"><div class="dtitle">${emoji} ${title}</div>${items.map(([q,i])=>`<button class="dcard" onclick="go('${T[i].id}','erklaerung')" style="border-left-color:${T[i].color}">
-      <span class="dq">${q}</span><span class="dans" style="color:${T[i].color}">→ ${META[i].icon} ${T[i].name}</span></button>`).join('')}</div>`;
-  return `<div class="dgrid">
+  const col=(title,emoji,all)=>{ const items=all.filter(x=>on(x[1])); return !items.length ? '' : `<div class="dcol"><div class="dtitle">${emoji} ${title}</div>${items.map(([q,i])=>`<button class="dcard" onclick="go('${T[i].id}','erklaerung')" style="border-left-color:${T[i].color}">
+      <span class="dq">${q}</span><span class="dans" style="color:${T[i].color}">→ ${META[i].icon} ${T[i].name}</span></button>`).join('')}</div>`; };
+  return `<div class="dgrid" style="grid-template-columns:repeat(${GROUPS.filter(g=>g[1].some(on)).length},1fr)">
     ${col('Vergangenheit','⏪',[['Vorbei – und ich sage <b>WANN</b>?<br><small>yesterday · ago · last …</small>',2],['Lief es <b>gerade</b>, als etwas passierte?<br><small>while · when</small>',3],['Passierte es <b>VOR</b> etwas anderem in der Vergangenheit?<br><small>before · after · by the time</small>',8],['Lief es schon <b>eine Weile</b>, bevor etwas passierte?<br><small>had been …ing · for … when</small>',9]])}
     ${col('Jetzt / bis jetzt','⏺',[['<b>Immer wieder</b> oder ein Fakt?<br><small>always · often · every day</small>',0],['<b>Gerade jetzt</b>?<br><small>now · at the moment · Look!</small>',1],['Passiert – und das <b>Ergebnis zählt jetzt</b>?<br><small>ever · never · just · already</small>',6],['Läuft es schon <b>eine Weile bis jetzt</b>?<br><small>How long? · all day · since · for</small>',7]])}
     ${col('Zukunft','⏩',[['Schon <b>geplant</b> oder man <b>sieht es kommen</b>?<br><small>Look at the clouds! · I\'ve bought the tickets</small>',5],['<b>Vermutung</b>, <b>Versprechen</b> oder <b>spontan</b>?<br><small>I think · maybe · I promise</small>',4],['Läuft es zu einem Zeitpunkt in der Zukunft <b>gerade</b>?<br><small>this time tomorrow · at 8 tomorrow</small>',10],['Ist es <b>bis</b> zu einem Zeitpunkt <b>fertig</b>?<br><small>by Friday · by 2030 · by the time</small>',11],['Läuft es <b>bis dahin</b> schon eine Weile?<br><small>by … for …</small>',12]])}
@@ -2136,7 +2160,7 @@ function renderMerk(){
     <div class="panel"><h3>Der große Zeitstrahl</h3><p class="muted" style="margin-top:0;font-size:13.5px">Von links (Vergangenheit) nach rechts (Zukunft). Klicke eine Zeile an, um zur Zeitform zu springen.</p>${bigTimeline()}</div>
     <div class="panel"><h3>Welche Zeitform passt? – In 2 Schritten</h3>
       <p class="muted" style="margin-top:0;font-size:13.5px"><b>Schritt 1:</b> Wann passiert es – Vergangenheit, jetzt oder Zukunft? <b>Schritt 2:</b> Beantworte die passende Frage.</p>${decisionHtml()}</div>
-    <div class="panel"><h3>Formel-Karten</h3><div class="mgrid">${TL_ORDER.map(i=>{ const t=T[i], m=META[i], e=t.examples[0];
+    <div class="panel"><h3>Formel-Karten</h3><div class="mgrid">${TL_ORDER.filter(on).map(i=>{ const t=T[i], m=META[i], e=t.examples[0];
       return `<div class="mcard" style="border-top-color:${t.color}">
         <div class="micon">${m.icon}</div><div class="nm" style="color:${t.color}">${t.name}</div>
         <div class="muted" style="font-size:13px">${m.memo}</div>
@@ -2157,6 +2181,34 @@ function renderMerk(){
   setStatus('Merkhilfe');
 }
 
+/* ---------- Zeitformen auswählen ---------- */
+function setLearn(arr){
+  if(!arr.length) return;
+  LEARN = SIDE.filter(i=>arr.includes(i));
+  try{ localStorage.setItem('tt-learn', JSON.stringify(LEARN)); }catch(e){}
+  PCFG.tenses = LEARN.slice();
+  rebuildSignal();
+  const sc = document.querySelector('main').scrollTop; render(); document.querySelector('main').scrollTop = sc;
+  setStatus('Lernauswahl: '+LEARN.length+' von '+T.length+' Zeitformen');
+}
+function toggleLearn(i){ if(on(i)){ if(LEARN.length>1) setLearn(LEARN.filter(k=>k!==i)); else setStatus('Mindestens eine Zeitform muss ausgewählt sein'); } else setLearn(LEARN.concat(i)); }
+function auswahlPanel(full){
+  const presets = [['Nur Grundlagen ('+BASIC.length+')',BASIC],['Alle '+T.length+' Zeitformen',SIDE],['Nur Gegenwart',GROUPS[0][1].filter(i=>BASIC.includes(i))],['Nur Vergangenheit',GROUPS[1][1].filter(i=>BASIC.includes(i))],['Nur Zukunft',GROUPS[2][1].filter(i=>BASIC.includes(i))],['Nur Aufbau ('+(T.length-BASIC.length)+')',SIDE.filter(i=>!BASIC.includes(i))]];
+  const same = (a,b) => a.length===b.length && a.every(x=>b.includes(x));
+  return `<div class="panel learnsel"><h3 class="plain">🎯 Welche Zeitformen willst du lernen? <span class="muted" style="font-weight:400;font-size:13px">– ${LEARN.length} von ${T.length} ausgewählt</span></h3>
+    <p class="muted" style="margin:0 0 12px;font-size:13.5px">Nur die angehakten Zeitformen erscheinen im Menü, auf dem Zeitstrahl, in der Merkhilfe und in allen Übungen und Proben. Tipp: Lieber mit wenigen anfangen und dann Schritt für Schritt mehr dazunehmen.</p>
+    <div class="lgrid">${GROUPS.map(([g,list])=>`<div><div class="dtitle" style="margin-bottom:8px">${g}</div>${list.map(i=>`<label class="lchk" style="border-left-color:${T[i].color}">
+      <input type="checkbox" ${on(i)?'checked':''} onchange="toggleLearn(${i})"> <span>${META[i].icon} <b style="color:${T[i].color}">${T[i].name}</b>${full?`<br><small class="muted">${T[i].short}</small>`:''}</span>
+      ${BASIC.includes(i)?'':'<span class="lvl">Aufbau</span>'}</label>`).join('')}</div>`).join('')}</div>
+    <div class="modes" style="margin:12px 0 0">${presets.map(([l,a])=>`<button class="btn ${same(LEARN,a)?'on':''}" onclick="setLearn([${a.join(',')}])">${l}</button>`).join('')}</div></div>`;
+}
+function renderAuswahl(){
+  $('main').innerHTML = `<div class="head"><div class="tt"><h2>☑ Zeitformen auswählen</h2><div class="de">Wähle aus, was du gerade lernen willst – von einer einzigen Zeitform bis zu allen ${T.length}.</div></div></div>
+    ${auswahlPanel(true)}
+    <div class="actions"><button class="btn primary" onclick="go('mix')">★ Mit dieser Auswahl üben</button><button class="btn" onclick="go('probe')">✎ Probe mit dieser Auswahl</button><button class="btn" onclick="go('merkhilfe')">🧠 Merkhilfe ansehen</button></div>`;
+  setStatus('Zeitformen auswählen');
+}
+
 /* Alle Aufgaben (für „Fehler wiederholen“) */
 function allItems(){
   const a=[];
@@ -2164,7 +2216,7 @@ function allItems(){
   a.push(...WHICH.map(([s,c])=>whichItem('Welche Zeitform? „'+s+'“', c, {say:s})), ...SIGNAL, ...SENT);
   return a;
 }
-function wrongItems(){ return allItems().filter(q=>{ const r=SEEN[qkey(q)]; return r && r.w; }); }
+function wrongItems(){ return allItems().filter(q=>{ const r=SEEN[qkey(q)]; return r && r.w && on(q.tense); }); }
 function renderFehler(){
   const w = wrongItems();
   if(!w.length){
@@ -2179,8 +2231,9 @@ function renderFehler(){
 
 /* Empfehlung für den nächsten Schritt */
 function nextStep(){
-  const basicsDone = BASIC.every(i=>pct(T[i].id)!==null && pct(T[i].id)>=75);
-  const C = basicsDone ? SIDE : BASIC;
+  const B = BASIC.filter(on);
+  const basicsDone = !B.length || B.every(i=>pct(T[i].id)!==null && pct(T[i].id)>=75);
+  const C = basicsDone ? LEARN.slice() : B;
   const un = C.find(i=>pct(T[i].id)===null);
   const weak = C.filter(i=>pct(T[i].id)!==null).sort((a,b)=>pct(T[a].id)-pct(T[b].id))[0];
   if(weak!==undefined && pct(T[weak].id)<75) return {i:weak, why:'Hier liegst du bei '+pct(T[weak].id)+' % – das üben wir jetzt gezielt.'};
@@ -2204,7 +2257,7 @@ const IS_STANDALONE = window.navigator.standalone===true || (window.matchMedia &
 applyA11y();
 updateChip();
 const h0 = location.hash.slice(1);
-if(h0 && (T.some(t=>t.id===h0) || CMP.some(c=>c.id===h0) || ['mix','welche','start','probe','saetze','merkhilfe','fehler'].includes(h0))) view=h0;
+if(h0 && (T.some(t=>t.id===h0) || CMP.some(c=>c.id===h0) || ['mix','welche','start','probe','saetze','merkhilfe','fehler','auswahl'].includes(h0))) view=h0;
 render();
 </script>
 </body>

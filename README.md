@@ -66,6 +66,10 @@ Zum Present Perfect, Past Perfect und Future II gibt es eine Tabelle der unregel
 
 Dazu acht direkte Vergleiche: Simple Present ↔ Present Progressive, Simple Past ↔ Present Progressive, Simple Past ↔ Past Progressive, Simple Past ↔ Present Perfect, Present Perfect ↔ Present Perfect Progressive, Simple Past ↔ Past Perfect, will ↔ going to, Future I ↔ Future II.
 
+## Zeitformen auswählen
+
+Damit man nicht durcheinanderkommt, wählt man per **Checkbox** aus, welche Zeitformen man gerade lernt – von einer einzigen bis zu allen 13 (auf der Übersicht oder unter „☑ Zeitformen auswählen“). Schnell-Knöpfe: Nur Grundlagen, Alle 13, Nur Gegenwart, Nur Vergangenheit, Nur Zukunft, Nur Aufbau. Nur die ausgewählten Zeitformen erscheinen im Menü, auf dem Zeitstrahl, in der Merkhilfe und in allen Übungen und Proben.
+
 ## Merkhilfe
 
 - **Großer Zeitstrahl** mit allen 13 Zeitformen von der Vergangenheit in die Zukunft (auch auf der Startseite)
@@ -118,11 +122,17 @@ Auch jede normale Übungsrunde endet mit einer Note.
 
 Lernstand und falsch beantwortete Aufgaben werden nur im eigenen Browser gespeichert (`localStorage`). Es werden keine Daten an einen Server geschickt. „Fortschritt zurücksetzen“ auf der Übersicht löscht alles.
 
+## Dokumente
+
+- [Benutzeranleitung (PDF)](docs/Benutzeranleitung-TenseTrainer.pdf)
+- [Prompt-Export](PROMPT.md) – alle Anweisungen, mit denen die App entstanden ist
+
 ## Lizenz
 
 [PolyForm Noncommercial 1.0.0](LICENSE.md) – Nutzung, Weitergabe und Änderung sind für nicht-kommerzielle Zwecke erlaubt (z. B. privat, in der Schule, im Verein). Kommerzielle Nutzung ist nicht gestattet.
 
 ## Autor
 
-Idee und Prompt: **Stefan J. Kaiser DM5CQ / OE8KKS**
-Umsetzung: Claude (Anthropic), November–Dezember 2026
+© 2026 **Simon J. Kaiser** – Idee und Umsetzung
+
+**Keine kommerzielle Nutzung!**

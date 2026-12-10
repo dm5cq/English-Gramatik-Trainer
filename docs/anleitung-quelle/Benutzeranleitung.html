@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>TenseTrainer – Benutzeranleitung</title>
+<style>
+@page{size:A4;margin:18mm 17mm 20mm 17mm}
+*{box-sizing:border-box}
+body{font-family:Inter,"DejaVu Sans",sans-serif;font-size:11.2pt;line-height:1.6;color:#1d2126;letter-spacing:.01em;word-spacing:.05em}
+h1{font-size:22pt;margin:0 0 6mm;color:#1d2126;break-after:avoid}
+h2{font-size:15pt;margin:9mm 0 3mm;padding-bottom:2mm;border-bottom:2.5px solid #4f9cf9;break-after:avoid}
+h3{font-size:12.2pt;margin:6mm 0 2mm;break-after:avoid}
+p{margin:0 0 3mm}
+ul,ol{margin:0 0 3mm;padding-left:6mm}
+li{margin:1mm 0}
+img{max-width:100%;max-height:105mm;width:auto;border:1px solid #d9ceb7;border-radius:6px;display:block;margin:3mm auto 1.5mm}
+.cap{font-size:9.5pt;color:#59606b;text-align:center;margin-bottom:4mm}
+.fig{break-inside:avoid}
+.tip{background:#fff6e5;border-left:4px solid #f0a33a;padding:3mm 4mm;border-radius:0 6px 6px 0;margin:3mm 0;break-inside:avoid}
+.info{background:#eaf3ff;border-left:4px solid #4f9cf9;padding:3mm 4mm;border-radius:0 6px 6px 0;margin:3mm 0;break-inside:avoid}
+table{border-collapse:collapse;width:100%;margin:2mm 0 4mm;font-size:10.3pt;break-inside:avoid}
+th,td{border:1px solid #d9ceb7;padding:2mm 2.5mm;text-align:left;vertical-align:top}
+th{background:#f1eadb}
+code{font-family:"DejaVu Sans Mono",monospace;font-size:9.6pt;background:#f1eadb;padding:.3mm 1.2mm;border-radius:3px}
+pre{font-family:"DejaVu Sans Mono",monospace;font-size:9.4pt;background:#f1eadb;padding:3mm;border-radius:6px;white-space:pre-wrap;break-inside:avoid}
+.pb{break-before:page}
+.two{display:flex;gap:6mm;align-items:flex-start}.two>div{flex:1}
+.cover{height:245mm;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.cover .logo{width:34mm;height:34mm;border-radius:8mm;border:0;margin:0 0 10mm}
+.cover h1{font-size:30pt;margin:0 0 3mm}
+.cover .sub{font-size:15pt;color:#59606b;margin-bottom:14mm}
+.cover .copy{font-size:12pt;margin-top:auto}
+.toc li{margin:1.2mm 0}
+.dot{display:inline-block;width:3mm;height:3mm;border-radius:50%;margin-right:1.5mm;vertical-align:middle}
+</style></head><body>
+
+<div class="cover">
+  <img class="logo" src="../../icons/icon-512.png">
+  <h1>TenseTrainer</h1>
+  <div class="sub">Englische Zeitformen lernen und üben<br>Benutzeranleitung</div>
+  <p style="max-width:140mm">Alle 13 englischen Zeitformen mit Zeitstrahl, Merkhilfen, Beispielen, über 700 Aufgaben und Proben-Modus mit Schulnote – gemacht auch für Menschen mit Legasthenie.</p>
+  <div class="copy"><b>© 2026 Simon J. Kaiser</b> – Idee und Umsetzung<br><b>Keine kommerzielle Nutzung!</b><br><span style="color:#59606b;font-size:10pt">Version Dezember 2026 · github.com/dm5cq/English-Gramatik-Trainer</span></div>
+</div>
+
+<h1 class="pb">Inhalt</h1>
+<ol class="toc">
+<li>Was ist TenseTrainer?</li>
+<li>TenseTrainer starten (Windows, Mac, Server, iPhone/iPad)</li>
+<li>Die Oberfläche</li>
+<li>Zeitformen auswählen</li>
+<li>Die Merkhilfe: Zeitstrahl, Entscheidungshilfe, Formel-Karten</li>
+<li>Eine Zeitform lernen</li>
+<li>Üben</li>
+<li>Proben-Modus und Noten</li>
+<li>Lesehilfe bei Legasthenie</li>
+<li>So lernst du am schnellsten</li>
+<li>Lernstand und Datenschutz</li>
+<li>Häufige Fragen</li>
+<li>Copyright und Lizenz</li>
+</ol>
+
+<h2>1. Was ist TenseTrainer?</h2>
+<p>TenseTrainer hilft dir, die englischen Zeitformen zu verstehen und sicher anzuwenden. Jede Zeitform hat eine <b>feste Farbe</b>, ein <b>Symbol</b>, eine <b>Formel</b> und eine <b>Leitfrage</b>. So erkennst du sie überall wieder – auch wenn Lesen und Grammatik schwerfallen.</p>
+<table>
+<tr><th></th><th>Gegenwart</th><th>Vergangenheit</th><th>Zukunft</th></tr>
+<tr><td><b>Grundlagen</b></td><td>🔁 Simple Present<br>⏳ Present Progressive<br>🌉 Present Perfect</td><td>📷 Simple Past<br>🎞️ Past Progressive</td><td>🔮 Future I (will)<br>📅 Going to Future</td></tr>
+<tr><td><b>Aufbau</b></td><td>⏱️ Present Perfect Progressive</td><td>⏮️ Past Perfect<br>🕰️ Past Perfect Progressive</td><td>🎬 Future Progressive<br>🏁 Future II (Future Perfect)<br>🏃 Future Perfect Progressive</td></tr>
+</table>
+<p>Es gibt über <b>700 Aufgaben</b>: Lückentexte, Multiple Choice, „Welche Zeitform?“, Signalwörter und „Sätze bilden“ aus Stichwörtern. Jede Übung endet mit einer <b>Schulnote</b>.</p>
+
+<h2 class="pb">2. TenseTrainer starten</h2>
+<p>Alle Dateien findest du auf GitHub unter <b>github.com/dm5cq/English-Gramatik-Trainer</b> im Ordner <code>download</code>.</p>
+<h3>Windows – portable EXE</h3>
+<ol>
+<li><code>TenseTrainer-Windows.exe</code> herunterladen. Du musst nichts installieren – sie läuft auch vom USB-Stick.</li>
+<li>Doppelklicken. Die App öffnet sich in einem eigenen Fenster.</li>
+<li>Beim ersten Start warnt Windows eventuell („Der Computer wurde durch Windows geschützt“). Klicke auf <b>Weitere Informationen</b> und dann auf <b>Trotzdem ausführen</b>.</li>
+</ol>
+<p>Wenn du das Fenster schließt, beendet sich das Programm nach spätestens drei Minuten von selbst. Dein Lernstand bleibt gespeichert.</p>
+<h3>Mac</h3>
+<ol><li><code>TenseTrainer-macOS.zip</code> herunterladen und entpacken.</li><li><code>TenseTrainer.app</code> in den Ordner „Programme“ ziehen.</li><li>Beim ersten Mal: <b>Rechtsklick → Öffnen</b> (die App ist nicht von Apple signiert).</li></ol>
+<h3>Als Webseite auf dem eigenen Server (z. B. Proxmox)</h3>
+<p><b>Mit Docker / Portainer:</b> In Portainer <i>Stacks → Add stack → Repository</i> wählen. Repository-URL: <code>https://github.com/dm5cq/English-Gramatik-Trainer</code>, Compose-Pfad: <code>docker-compose.yml</code>. Nach <i>Deploy</i> läuft die App unter <code>http://&lt;IP-des-Servers&gt;:8088</code>.</p>
+<p><b>Ohne Docker</b> (z. B. in einem Debian-LXC):</p>
+<pre>mkdir -p /opt/tensetrainer
+cp download/TenseTrainer-Linux-x64 /opt/tensetrainer/TenseTrainer
+chmod +x /opt/tensetrainer/TenseTrainer
+cp deploy/tensetrainer.service /etc/systemd/system/
+systemctl enable --now tensetrainer</pre>
+<h3>iPhone und iPad</h3>
+<div class="two"><div>
+<ol>
+<li>Die Adresse der App in <b>Safari</b> öffnen – z. B. <code>https://dm5cq.github.io/English-Gramatik-Trainer/</code> oder die Adresse deines Servers.</li>
+<li>Unten auf <b>Teilen</b> tippen.</li>
+<li><b>„Zum Home-Bildschirm“</b> wählen und bestätigen.</li>
+</ol>
+<p>Jetzt hat TenseTrainer ein eigenes Symbol und startet im Vollbild wie eine App.</p>
+<div class="info"><b>Ohne Internet lernen:</b> Das klappt, wenn die Adresse mit <b>https://</b> beginnt (GitHub Pages oder z. B. über Tailscale). Über <code>http://</code> im Heimnetz brauchst du WLAN-Verbindung zum Server.</div>
+</div><div style="flex:.55"><div class="fig"><img src="iphone.png" style="max-height:110mm"><div class="cap">TenseTrainer auf dem iPhone</div></div></div></div>
+<h3>Einfach im Browser</h3>
+<p>Du kannst auch einfach die Datei <code>index.html</code> herunterladen und mit einem Doppelklick im Browser öffnen.</p>
+
+<h2>3. Die Oberfläche</h2>
+<div class="fig"><img src="start.png"><div class="cap">Die Übersicht mit Auswahl der Zeitformen</div></div>
+<ul>
+<li><b>Oben:</b> der Zähler „Richtig“ (alle Antworten) und die <b>Aa Lesehilfe</b>.</li>
+<li><b>Links:</b> das Menü – Übersicht, Merkhilfe, deine Zeitformen (geordnet nach Gegenwart, Vergangenheit, Zukunft), Vergleiche und Training. Die Prozentzahl neben einer Zeitform zeigt, wie viel du dort richtig hattest.</li>
+<li><b>Mitte:</b> der Arbeitsbereich. Auf der Übersicht findest du <b>„Dein nächster Schritt“</b> – die App schlägt dir vor, was du als Nächstes üben solltest.</li>
+<li><b>Unten:</b> die Statusleiste mit Hinweisen und dem Copyright.</li>
+</ul>
+
+<h2>4. Zeitformen auswählen</h2>
+<p>Damit du nicht durcheinanderkommst, wählst du selbst aus, welche Zeitformen du gerade lernst – von einer einzigen bis zu allen 13.</p>
+<div class="fig"><img src="auswahl.png"><div class="cap">Zeitformen per Checkbox auswählen</div></div>
+<ul>
+<li>Setze oder entferne den <b>Haken</b> bei einer Zeitform.</li>
+<li>Schnell-Knöpfe: <b>Nur Grundlagen</b>, <b>Alle 13</b>, <b>Nur Gegenwart</b>, <b>Nur Vergangenheit</b>, <b>Nur Zukunft</b>, <b>Nur Aufbau</b>.</li>
+<li>Nur die angehakten Zeitformen erscheinen im Menü, auf dem Zeitstrahl, in der Merkhilfe und in allen Übungen und Proben.</li>
+<li>Die Auswahl findest du auf der Übersicht und im Menü unter <b>☑ Zeitformen auswählen</b>. Sie wird gespeichert.</li>
+</ul>
+<div class="tip"><b>Tipp:</b> Fang mit zwei oder drei Zeitformen an, z. B. nur Simple Present und Present Progressive. Wenn du dort über 80 % kommst, nimm die nächste dazu.</div>
+
+<h2 class="pb">5. Die Merkhilfe</h2>
+<h3>Der große Zeitstrahl</h3>
+<p>Alle Zeitformen auf einen Blick – links die Vergangenheit, rechts die Zukunft, in der Mitte die gestrichelte Linie <b>JETZT</b>. Jede Zeile zeigt, <b>wo</b> und <b>wie</b> die Handlung auf der Zeitlinie liegt. Ein Klick auf eine Zeile öffnet die Zeitform.</p>
+<div class="fig"><img src="timeline.png"><div class="cap">Der große Zeitstrahl</div></div>
+<ul>
+<li><b>Punkt</b> = einmal passiert · <b>Balken</b> = läuft eine Weile · <b>viele Punkte</b> = immer wieder</li>
+<li><b>Grauer Punkt</b> = ein anderer Zeitpunkt, auf den sich die Zeitform bezieht („dann“, „bis dahin“)</li>
+<li><b>Bogen zum JETZT</b> = Vergangenheit, die bis heute wirkt (Present Perfect)</li>
+</ul>
+<h3>Welche Zeitform passt? – in 2 Schritten</h3>
+<p><b>Schritt 1:</b> Wann passiert es – Vergangenheit, jetzt oder Zukunft? <b>Schritt 2:</b> Beantworte die passende Frage. Die Antwort zeigt dir die Zeitform.</p>
+<div class="fig"><img src="decision.png" style="max-height:95mm"><div class="cap">Die Entscheidungshilfe</div></div>
+<h3>Formel-Karten und Verbtabelle</h3>
+<p>Jede Karte zeigt Symbol, Merkbild, Formel, Leitfrage, ein Beispiel und Signalwörter. Darunter steht die Tabelle der <b>unregelmäßigen Verben</b> mit allen drei Formen – nach Mustern gruppiert (A–B–C, A–B–B, A–B–A), damit du sie dir leichter merkst.</p>
+
+<h2>6. Eine Zeitform lernen</h2>
+<div class="fig"><img src="tense.png"><div class="cap">Kopf einer Zeitform: Symbol, Formel, Leitfrage, Zeitstrahl</div></div>
+<p>Jede Zeitform hat sechs Reiter:</p>
+<table>
+<tr><th>Reiter</th><th>Was du dort findest</th></tr>
+<tr><td>Erklärung</td><td>Verwendung, Bildung (bejaht, verneint, Frage), Regeln und Stolperfallen, Signalwörter, Merksatz, Lerntrick</td></tr>
+<tr><td>Beispiele</td><td>Sätze mit deutscher Übersetzung, farbig markiert, mit Vorlesen</td></tr>
+<tr><td>Lückentext</td><td>Verb in der richtigen Form einsetzen</td></tr>
+<tr><td>Multiple Choice</td><td>Die richtige Antwort anklicken</td></tr>
+<tr><td>Sätze bilden</td><td>Aus Stichwörtern einen ganzen Satz schreiben</td></tr>
+<tr><td>✎ Test</td><td>10 gemischte Aufgaben zu dieser Zeitform, mit Note</td></tr>
+</table>
+<div class="fig"><img src="examples.png"><div class="cap">Beispiele: Farbig = woran du die Zeitform erkennst · unterstrichen = Endung</div></div>
+<p>Mit <b>🔊</b> wird ein Satz vorgelesen – links auf Englisch, rechts auf Deutsch.</p>
+
+<h2 class="pb">7. Üben</h2>
+<h3>Lückentext</h3>
+<p>Schreibe das Verb aus der Klammer in der richtigen Form in die Lücke und klicke auf <b>Prüfen</b> (oder drücke die Eingabetaste). Kurzformen wie <i>doesn't</i> oder <i>I'm</i> sind erlaubt. <b>Tipp</b> zeigt dir einen Hinweis.</p>
+<div class="fig"><img src="retry.png"><div class="cap">Zweite Chance: Nur ein Buchstabe ist anders</div></div>
+<div class="info"><b>Zweite Chance:</b> Ist nur <b>ein Buchstabe</b> falsch, sagt dir die App „Fast!“ und du darfst es noch einmal versuchen – ohne dass es als Fehler zählt. Achte dabei besonders auf die Endung.</div>
+<h3>Sätze bilden</h3>
+<p>Du bekommst Stichwörter als Kärtchen und meistens den deutschen Satz. Schreibe daraus einen ganzen englischen Satz in der passenden Zeitform. Wörter darfst du verändern und ergänzen.</p>
+<div class="fig"><img src="sent.png"><div class="cap">Sätze bilden – mehrere Lösungen sind möglich</div></div>
+<ul>
+<li>Bei etwa jeder dritten Aufgabe <b>fehlt der deutsche Satz</b>. Dann bildest du einen eigenen sinnvollen Satz in der angegebenen Zeitform.</li>
+<li><b>Mehrere Lösungen</b> sind erlaubt. Die App erkennt auch eigene Formulierungen, wenn alle Wörter vorkommen, die Zeitform stimmt und kein typischer Fehler drin ist.</li>
+<li>Bei Fehlern sind die abweichenden Wörter rot markiert, die Lösung grün – und die App sagt dir den Grund (z. B. „Nach did steht die Grundform“).</li>
+<li>Ist deine Lösung richtig, wurde aber nicht erkannt: Klicke auf <b>„Meine Lösung war auch richtig“</b>.</li>
+<li>Wähle oben aus: <b>lange</b>, <b>kurze</b> oder <b>gemischte</b> Sätze.</li>
+</ul>
+<h3>Weitere Übungen im Menü „Training“</h3>
+<table>
+<tr><th>Übung</th><th>Was passiert</th></tr>
+<tr><td>↻ Fehler wiederholen</td><td>Alle Aufgaben, die du noch nicht richtig gelöst hast. Richtig gelöste verschwinden aus der Liste.</td></tr>
+<tr><td>✍ Sätze bilden</td><td>10 Satzaufgaben aus deiner Auswahl</td></tr>
+<tr><td>★ Gemischter Test</td><td>Alle Aufgabentypen gemischt, aus deiner Auswahl</td></tr>
+<tr><td>? Welche Zeitform?</td><td>Einen Satz oder ein Signalwort der richtigen Zeitform zuordnen</td></tr>
+<tr><td>⇄ Vergleiche</td><td>Zwei Zeitformen nebeneinander, mit eigenem Übungstest</td></tr>
+</table>
+<p>Am Ende jeder Runde siehst du deine <b>Note</b> und deine Fehler mit der richtigen Lösung.</p>
+
+<h2>8. Proben-Modus und Noten</h2>
+<p>Der Proben-Modus ist wie eine echte Schulprobe: Du bekommst erst nach dem Abgeben eine Rückmeldung.</p>
+<div class="fig"><img src="probesetup.png"><div class="cap">Einstellungen der Probe</div></div>
+<ol>
+<li><b>Art:</b> gemischt (alle Aufgabentypen) oder nur „Sätze bilden“.</li>
+<li><b>Zeitformen:</b> per Checkbox auswählen (oder schnell: alle, nur Grundlagen, nur Aufbau).</li>
+<li><b>Anzahl:</b> 10 bis 40 Aufgaben.</li>
+<li><b>Zeitlimit:</b> ohne, 10, 15 oder 20 Minuten. Läuft die Zeit ab, wird automatisch abgegeben.</li>
+<li><b>Probe starten</b>. Mit den Nummernfeldern oder „Zurück“ kannst du Antworten noch ändern.</li>
+<li>Auf <b>Abgeben</b> klicken.</li>
+</ol>
+<div class="fig"><img src="result.png"><div class="cap">Ergebnis mit Note und Auswertung je Zeitform</div></div>
+<table>
+<tr><th>Prozent richtig</th><th>ab 92 %</th><th>ab 81 %</th><th>ab 67 %</th><th>ab 50 %</th><th>ab 30 %</th><th>darunter</th></tr>
+<tr><td><b>Note</b></td><td>1 sehr gut</td><td>2 gut</td><td>3 befriedigend</td><td>4 ausreichend</td><td>5 mangelhaft</td><td>6 ungenügend</td></tr>
+</table>
+<p>Unter der Note siehst du, wie gut du in jeder Zeitform warst, und den Hinweis <b>„Noch üben“</b> mit Links zu den schwächeren Zeitformen. Darunter stehen alle Aufgaben mit deiner Antwort und der Lösung.</p>
+
+<h2>9. Lesehilfe bei Legasthenie</h2>
+<div class="two"><div>
+<p>Klicke oben rechts auf <b>Aa Lesehilfe</b>. Dort stellst du ein:</p>
+<ul>
+<li><b>Schrift:</b> Lexend (besonders leicht lesbar) oder Standard</li>
+<li><b>Größe:</b> Normal, Groß, Sehr groß</li>
+<li><b>Abstände:</b> Weit oder Normal (weite Abstände zwischen Buchstaben, Wörtern und Zeilen)</li>
+<li><b>Farben:</b> Dunkel oder Hell (Creme) – ein warmer Hintergrund blendet weniger</li>
+</ul>
+<p>Die Einstellungen werden gespeichert.</p>
+</div><div><div class="fig"><img src="a11y.png"><div class="cap">Die Lesehilfe</div></div></div></div>
+<p>Weitere Hilfen in der ganzen App:</p>
+<ul>
+<li><b>Gleiche Farbe = gleiche Zeitform</b> – überall in der App.</li>
+<li><b>Symbole</b> statt nur Text (🔁 📷 🌉 🔮 …).</li>
+<li>In Beispielen ist der <b>Verbteil farbig</b> und die <b>Endung unterstrichen</b>.</li>
+<li><b>🔊 Vorlesen</b> auf Englisch und Deutsch – auch bei Lückensätzen.</li>
+<li><b>Zweite Chance</b> bei kleinen Fehlern.</li>
+</ul>
+
+<h2>10. So lernst du am schnellsten</h2>
+<ol>
+<li><b>Wenig, aber jeden Tag:</b> 10 Minuten täglich bringen mehr als eine Stunde am Wochenende.</li>
+<li><b>Klein anfangen:</b> Wähle zwei oder drei Zeitformen aus. Erst wenn sie sitzen, kommt die nächste dazu.</li>
+<li><b>Erst die Frage, dann die Form:</b> Stell dir bei jedem Satz die Leitfrage ❓ der Zeitform.</li>
+<li><b>Hören und nachsprechen:</b> Lass dir die Sätze mit 🔊 vorlesen und sprich sie laut nach.</li>
+<li><b>Auf Farbe und Endung achten:</b> Sie zeigen dir, woran du die Zeitform erkennst.</li>
+<li><b>Fehler wiederholen:</b> Dort kommen genau die Aufgaben, die noch nicht sitzen.</li>
+<li><b>Dein nächster Schritt:</b> Folge dem Vorschlag auf der Übersicht.</li>
+<li><b>Proben:</b> Mach vor einer Schulaufgabe eine Probe mit Zeitlimit.</li>
+</ol>
+
+<h2>11. Lernstand und Datenschutz</h2>
+<ul>
+<li>Dein Lernstand, deine Fehler, deine Auswahl und die Lesehilfe werden <b>nur auf deinem Gerät</b> im Browser gespeichert.</li>
+<li>Es werden <b>keine Daten</b> an einen Server geschickt – auch nicht, wenn die App auf deinem eigenen Server läuft.</li>
+<li>Jedes Gerät (PC, iPad, iPhone) hat seinen eigenen Lernstand.</li>
+<li><b>Fortschritt zurücksetzen</b> findest du auf der Übersicht unter „Schnellstart“.</li>
+</ul>
+
+<h2>12. Häufige Fragen</h2>
+<p><b>Windows sagt, die EXE sei gefährlich.</b><br>Die EXE ist nicht digital signiert. Klicke auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“.</p>
+<p><b>Die Schrift sieht anders aus als auf den Bildern.</b><br>Die Schrift Lexend wird beim ersten Start aus dem Internet geladen. Ohne Internet wird eine Standardschrift benutzt.</p>
+<p><b>Meine richtige Antwort wurde als falsch gewertet.</b><br>Bei „Sätze bilden“ klickst du auf „Meine Lösung war auch richtig“ – in der Übung direkt, in der Probe bei der Auswertung. Die Note wird neu berechnet.</p>
+<p><b>Auf dem iPad ist mein Lernstand vom PC nicht da.</b><br>Das ist richtig so: Jedes Gerät speichert seinen eigenen Lernstand.</p>
+<p><b>Auf dem iPhone funktioniert die App ohne Internet nicht.</b><br>Offline klappt es nur, wenn die Adresse mit <code>https://</code> beginnt. Öffne die App einmal mit Internet, danach geht es auch offline.</p>
+<p><b>Ich sehe im Menü nicht alle Zeitformen.</b><br>Dann sind sie in der Auswahl nicht angehakt. Öffne <b>☑ Zeitformen auswählen</b>.</p>
+
+<h2>13. Copyright und Lizenz</h2>
+<div class="info">
+<p><b>© 2026 Simon J. Kaiser</b> – Idee und Umsetzung.</p>
+<p><b>Keine kommerzielle Nutzung!</b></p>
+<p style="margin:0">TenseTrainer steht unter der Lizenz <b>PolyForm Noncommercial 1.0.0</b>. Privat, in der Schule und im Verein darfst du die App frei nutzen, weitergeben und verändern. Jede Nutzung, mit der Geld verdient wird, ist nicht erlaubt. Den vollständigen Lizenztext findest du in der Datei <code>LICENSE.md</code>.</p>
+</div>
+</body></html>

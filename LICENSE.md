@@ -1,6 +1,6 @@
 # PolyForm Noncommercial License 1.0.0
 
-Required Notice: Copyright (c) 2026 Stefan J. Kaiser DM5CQ / OE8KKS
+Required Notice: Copyright (c) 2026 Simon J. Kaiser – Idee und Umsetzung. Keine kommerzielle Nutzung!
 
 <https://polyformproject.org/licenses/noncommercial/1.0.0>
 
